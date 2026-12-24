@@ -1,0 +1,4067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="五十音速认" />
+  <title>五十音速认练习册 · 漫画阅读特训</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --bg-card: #ffffff;
+      --bg-soft: #f3ece2;
+      --text: #2c2825;
+      --text-muted: #786f67;
+      --primary: #d95f69;
+      --primary-hover: #c44c56;
+      --primary-soft: #fdecee;
+      --accent: #4c6b9a;
+      --accent-soft: #edf2f8;
+      --ok: #2e8b64;
+      --ok-soft: #e7f6ee;
+      --warn: #c77b24;
+      --warn-soft: #fdf3e4;
+      --err: #c93b4b;
+      --err-soft: #fdebed;
+      --border: #e6ddd0;
+      --shadow: 0 8px 28px rgba(44, 40, 37, 0.06);
+      --radius: 18px;
+      --jp-font: "Yu Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Microsoft YaHei", sans-serif;
+    }
+
+    body.font-serif {
+      --jp-font: "Yu Mincho", "MS PMincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e77882, #d95f69);
+      color: #fff;
+      font-family: var(--jp-font);
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(217, 95, 105, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Stats strip */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-value.good { color: var(--ok); }
+    .stat-value.accent { color: var(--primary); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(44, 40, 37, 0.08);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Presets & Scope */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .config-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .config-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .config-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .row-picker {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .row-picker.hidden {
+      display: none;
+    }
+
+    /* Practice Stage */
+    .stage {
+      text-align: center;
+      padding: 26px 20px 28px;
+      position: relative;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .pool-badge {
+      background: var(--bg-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .kana-display-wrap {
+      margin: 12px auto 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 170px;
+    }
+
+    .kana-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .kana-char {
+      font-family: var(--jp-font);
+      font-size: 108px;
+      line-height: 1.1;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, color 0.15s ease;
+    }
+
+    .kana-char:hover {
+      transform: scale(1.04);
+    }
+
+    .kana-char.flash-ok {
+      color: var(--ok);
+      transform: scale(1.06);
+    }
+
+    .kana-char.flash-err {
+      color: var(--err);
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .speed-indicator {
+      min-height: 24px;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .speed-fast { color: var(--ok); }
+    .speed-mid { color: var(--accent); }
+    .speed-slow { color: var(--warn); }
+
+    /* Typing Input */
+    .typing-area {
+      max-width: 340px;
+      margin: 14px auto 0;
+    }
+
+    .romaji-input {
+      width: 100%;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      letter-spacing: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .romaji-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .romaji-input.is-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .romaji-input.is-err {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    .input-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Multiple Choice */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 420px;
+      margin: 14px auto 0;
+    }
+
+    .choice-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-key {
+      position: absolute;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      max-width: 520px;
+      margin: 16px auto 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      text-align: left;
+      font-size: 14px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.err {
+      background: var(--err-soft);
+      border: 1px solid #f4c2c8;
+    }
+
+    .feedback-box.info {
+      background: var(--accent-soft);
+      border: 1px solid #cddbee;
+    }
+
+    .feedback-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .feedback-answer {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .feedback-pair {
+      font-family: var(--jp-font);
+      background: #fff;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-left: 6px;
+    }
+
+    .feedback-tip {
+      font-size: 13px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .stage-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    .btn-ok:hover {
+      background: #247251;
+      color: #fff;
+    }
+
+    /* Manga Word Mode */
+    .word-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .word-jp {
+      font-family: var(--jp-font);
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin: 14px 0 8px;
+      cursor: pointer;
+    }
+
+    .word-reveal {
+      min-height: 92px;
+      margin: 12px auto 16px;
+      max-width: 460px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .word-romaji {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .word-meaning {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .word-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .word-placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Reference Chart */
+    .twins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .twin-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .twin-chars {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .twin-pill {
+      font-family: var(--jp-font);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .twin-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .twin-pill small {
+      font-family: sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .twin-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .chart-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 22px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .chart-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .gojuon-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gojuon-row {
+      display: grid;
+      grid-template-columns: 74px repeat(5, 1fr) 86px;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .gojuon-row.cols-3 {
+      grid-template-columns: 82px repeat(3, 1fr) 54px;
+    }
+
+    .gojuon-colhead {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 6px 4px;
+      border-radius: 8px;
+    }
+
+    .gojuon-rowhead {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-soft);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .gojuon-rowhead small {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .gojuon-row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .chart-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chart-grid.cols-6 {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .kana-cell {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kana-cell:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(44, 40, 37, 0.06);
+    }
+
+    .kana-cell.speaking {
+      border-color: var(--primary);
+      background: var(--primary-soft) !important;
+      transform: scale(1.04);
+    }
+
+    .kana-cell.empty {
+      background: transparent;
+      border: 1px dashed #ebe3d7;
+      cursor: default;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .kana-cell.lvl-fast { background: var(--ok-soft); border-color: #b7e3ce; }
+    .kana-cell.lvl-mid { background: var(--warn-soft); border-color: #f0d3a6; }
+    .kana-cell.lvl-weak { background: var(--err-soft); border-color: #f2bfc5; }
+
+    .cell-pair {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.15;
+    }
+
+    .cell-h {
+      font-family: var(--jp-font);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell-k {
+      font-family: var(--jp-font);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cell-main {
+      font-family: var(--jp-font);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cell-sub {
+      font-family: var(--jp-font);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .cell-romaji {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .cell-ex {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cell-speed {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .cell-origin {
+      font-size: 11px;
+      color: #8b7b6b;
+      margin-top: 3px;
+      padding-top: 2px;
+      border-top: 1px dotted #e8dfd2;
+      width: 100%;
+      line-height: 1.25;
+    }
+
+    .cell-origin .orig-k {
+      color: #c95863;
+      font-weight: 600;
+    }
+
+    .origin-inspector {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: #fffdf9;
+      border: 1.5px solid #ebd7c4;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(44, 40, 37, 0.08);
+    }
+
+    .origin-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .origin-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .origin-romaji-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .origin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .origin-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .origin-flow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+    }
+
+    .origin-kanji {
+      font-family: "KaiTi", "STKaiti", "Yu Mincho", serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #6b523b;
+    }
+
+    .origin-arrow {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .origin-kana {
+      font-family: var(--jp-font);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .origin-kana.is-k {
+      color: var(--primary);
+    }
+
+    .origin-desc {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .origin-desc small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+
+    .origin-extra-tip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      min-height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      line-height: 1.4;
+    }
+
+    .origin-extra-tip.is-calm {
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .origin-grid { grid-template-columns: 1fr; }
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .empty-notice {
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Weekly Plan */
+    .plan-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .plan-progress-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e77882, var(--primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.is-done {
+      background: linear-gradient(90deg, #43aa7f, var(--ok));
+    }
+
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-day-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .plan-day-card.is-done {
+      background: #f8fcf9;
+      border-color: #bfe4d1;
+    }
+
+    .plan-day-card.is-next {
+      border-color: var(--primary);
+      box-shadow: 0 4px 16px rgba(217, 95, 105, 0.12);
+    }
+
+    .plan-day-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .plan-day-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .day-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .day-check:hover {
+      border-color: var(--ok);
+    }
+
+    .day-check.checked {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .plan-day-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .day-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--bg-soft);
+      color: var(--text);
+    }
+
+    .plan-day-card.is-next .day-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .plan-day-card.is-done .day-badge {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .day-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .day-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .day-note {
+      font-size: 12px;
+      color: #8b7b6b;
+      margin-top: 4px;
+    }
+
+    .plan-day-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .plan-editor {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .plan-editor .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .edit-rows-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Mission Banner inside Practice Stage */
+    .mission-banner {
+      background: linear-gradient(135deg, #fff6f7, #fffdf9);
+      border: 1.5px solid #f2cfd3;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      text-align: left;
+      display: none;
+    }
+
+    .mission-banner.show {
+      display: block;
+    }
+
+    .mission-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .mission-complete-box {
+      padding: 26px 18px;
+      text-align: center;
+      display: none;
+    }
+
+    .mission-complete-box.show {
+      display: block;
+    }
+
+    .mission-complete-icon {
+      font-size: 54px;
+      margin-bottom: 8px;
+    }
+
+    .mission-complete-box h2 {
+      font-size: 22px;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+
+    .mission-complete-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .mission-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mission-summary-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .plan-editor { grid-template-columns: 1fr; }
+    }
+
+    /* Cloud Sync Modal */
+    .pill-btn.sync-ok {
+      background: var(--ok-soft);
+      border-color: #9cd6ba;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .pill-btn.sync-warn {
+      background: var(--warn-soft);
+      border-color: #f0cf9b;
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 29, 25, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sync-steps {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .sync-steps a {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .sync-status-msg {
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .sync-status-msg.show { display: block; }
+    .sync-status-msg.ok { background: var(--ok-soft); color: var(--ok); }
+    .sync-status-msg.err { background: var(--err-soft); color: var(--err); }
+    .sync-status-msg.info { background: var(--accent-soft); color: var(--accent); }
+
+    .modal-divider {
+      margin: 16px 0 12px;
+      border: none;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .kana-char { font-size: 86px; }
+      .word-jp { font-size: 40px; }
+      .chart-grid.cols-6 { grid-template-columns: repeat(3, 1fr); }
+      .gojuon-row { grid-template-columns: 46px repeat(5, 1fr) 56px; gap: 4px; }
+      .gojuon-row.cols-3 { grid-template-columns: 54px repeat(3, 1fr) 44px; gap: 4px; }
+      .cell-h, .cell-k { font-size: 16px; }
+      .cell-pair { gap: 3px; flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">ア</div>
+        <div>
+          <h1>五十音速认练习册</h1>
+          <p>专为看日漫打通「0.5 秒看字出音」· 自动记录错题与反应速度</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="pill-btn" id="btnCloudSync" title="多台电脑 & iPad 自动云同步（GitHub 私有存档）">☁️ 云同步：未开启</button>
+        <button class="pill-btn" id="btnFontToggle" title="切换黑体/漫画印刷明朝体">字体：黑体</button>
+        <button class="pill-btn active" id="btnAudioToggle" title="答题后自动播放日语读音">🔊 自动发音：开</button>
+        <button class="pill-btn active" id="btnSfxToggle" title="切换按键提示音">🎵 音效：开</button>
+        <button class="pill-btn" id="btnResetStats" title="清空本地练习记录">重置记录</button>
+      </div>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-label">今日已练</span>
+        <span class="stat-value accent" id="statToday">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">本次连对</span>
+        <span class="stat-value good" id="statStreak">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">总正确率</span>
+        <span class="stat-value" id="statAcc">--</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">平均反应</span>
+        <span class="stat-value" id="statSpeed">--</span>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="plan">📅 一周计划</button>
+      <button class="tab-btn" data-tab="practice">⚡ 假名速认特训</button>
+      <button class="tab-btn" data-tab="chart">📚 完整五十音表</button>
+      <button class="tab-btn" data-tab="words">📖 漫画片假名实战词</button>
+    </nav>
+
+    <!-- PANEL 0: WEEKLY PLAN -->
+    <section class="panel active" id="panel-plan">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📅 每日打卡计划（到点自动收工 · 每天内容和题量都能自由调）</div>
+          <div class="header-controls">
+            <button class="pill-btn" id="btnLoadWeek1" title="载入第1周：片假名清音+魔王攻坚">📘 第1周模板</button>
+            <button class="pill-btn" id="btnLoadWeek2" title="载入第2周：提速+浊拗外来语+平片混合">📗 第2周模板</button>
+          </div>
+        </div>
+
+        <div class="plan-summary">
+          <div class="plan-progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+              <span id="planSummaryText">本周进度：已完成 0 / 7 天</span>
+              <span style="color:var(--text-muted);font-weight:500;">每天 3~8 分钟，完成题量就能安心收工</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="planWeekBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-list" id="planList"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 1: KANA PRACTICE -->
+    <section class="panel" id="panel-practice">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 快捷训练方案（一键切换）</div>
+          <span class="pool-badge" id="poolCountBadge">当前题库：46 题</span>
+        </div>
+        <div class="presets" id="presetContainer">
+          <button class="preset-btn active" data-preset="kata-seion">🔥 两周主攻：片假名清音</button>
+          <button class="preset-btn" data-preset="kata-twins">😈 易混片假名魔王专练</button>
+          <button class="preset-btn" data-preset="kata-ext">✨ 漫画外来语+浊音/拗音</button>
+          <button class="preset-btn" data-preset="weak-only">🩹 只练错题 & 卡顿字</button>
+          <button class="preset-btn" data-preset="all-mixed">🌀 平片全套大杂烩</button>
+        </div>
+
+        <div class="config-grid">
+          <div class="config-group">
+            <span class="config-label">字形：</span>
+            <span class="chip selected" data-script="katakana">片假名</span>
+            <span class="chip" data-script="hiragana">平假名</span>
+            <span class="chip" data-script="mixed">平片混合</span>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">范围：</span>
+            <span class="chip selected" data-cat="seion">清音</span>
+            <span class="chip" data-cat="dakuon">浊音/半浊音</span>
+            <span class="chip" data-cat="youon">拗音</span>
+            <span class="chip" data-cat="ext">外来语组合(ファ/ティ...)</span>
+          </div>
+
+          <div class="config-group">
+            <span class="chip" id="toggleRowPickerBtn">按行微调 ▾</span>
+          </div>
+        </div>
+
+        <div class="row-picker hidden" id="rowPicker">
+          <span class="config-label">清音分行：</span>
+        </div>
+      </div>
+
+      <div class="card stage">
+        <div class="mission-banner" id="missionBanner">
+          <div class="mission-banner-top">
+            <span id="missionBannerTitle">📅 第 1 天任务</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="missionBannerCount" style="color:var(--primary);">0 / 25 题</span>
+              <button class="mini-btn" id="btnExitMission">退出任务</button>
+            </div>
+          </div>
+          <div class="progress-track" style="height:8px;margin-top:8px;">
+            <div class="progress-fill" id="missionProgressFill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="stage-topbar" id="stageTopbar">
+          <div class="mode-switch">
+            <button class="active" data-mode="typing">⌨️ 键盘拼读（极速）</button>
+            <button data-mode="choice">🖱️ 四选一（1-4键）</button>
+          </div>
+          <span id="adaptiveHint">自适应出题：错题与慢题自动加权复现</span>
+        </div>
+
+        <div class="mission-complete-box" id="missionCompleteBox">
+          <div class="mission-complete-icon">🎉</div>
+          <h2 id="missionCompleteTitle">今日打卡完成，可以安心收工啦！</h2>
+          <p id="missionCompleteSub">今天的目标已经达标，不用死磕，保持轻松节奏明天继续～</p>
+          <div class="mission-summary-pills" id="missionSummaryPills"></div>
+          <div class="stage-actions">
+            <button class="btn btn-primary" id="btnCompleteToWords">📖 顺手刷几个漫画词</button>
+            <button class="btn btn-ok" id="btnCompleteToPlan">📅 回到一周计划</button>
+            <button class="btn" id="btnCompleteExtra">➕ 意犹未尽，再多刷 10 题</button>
+          </div>
+        </div>
+
+        <div id="stageBody">
+          <div class="kana-display-wrap">
+            <span class="kana-tag" id="kanaTag">片假名 · 清音</span>
+            <div class="kana-char" id="kanaChar" title="点击朗读">ア</div>
+            <div class="speed-indicator" id="speedIndicator"></div>
+          </div>
+
+          <!-- Typing Mode -->
+          <div class="typing-area" id="typingArea">
+            <input
+              type="text"
+              id="romajiInput"
+              class="romaji-input"
+              placeholder="输入罗马音..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div class="input-hint">输对自动跳转 · 输错可自由退格修改 · 按 <b>Enter</b> 提交或看答案 · 按 <b>空格</b> 听读音</div>
+          </div>
+
+          <!-- Choice Mode -->
+          <div class="choice-grid" id="choiceGrid" style="display: none;"></div>
+
+          <!-- Feedback -->
+          <div class="feedback-box" id="feedbackBox">
+            <div class="feedback-main">
+              <div class="feedback-answer" id="feedbackAnswer"></div>
+              <button class="btn" id="btnFeedbackSpeak">🔊 听读音</button>
+            </div>
+            <div class="feedback-tip" id="feedbackTip" style="display: none;"></div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn" id="btnSpeak">🔊 读音 (Space)</button>
+            <button class="btn" id="btnReveal">👀 看答案 (Enter)</button>
+            <button class="btn btn-primary" id="btnNext" style="display: none;">下一题 (Enter) →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: MANGA WORDS -->
+    <section class="panel" id="panel-words">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📖 漫画高频片假名 & 拟声词拼读实战</div>
+          <span class="pool-badge" id="wordProgressBadge">词库：60 词</span>
+        </div>
+        <div class="presets" id="wordCatContainer">
+          <button class="preset-btn active" data-wcat="all">全部漫画词</button>
+          <button class="preset-btn" data-wcat="shoujo">💖 少女漫 & 追星高频</button>
+          <button class="preset-btn" data-wcat="sfx">💥 漫画拟声词 (SFX)</button>
+          <button class="preset-btn" data-wcat="daily">☕ 日常外来语</button>
+          <button class="preset-btn" data-wcat="fantasy">👑 恶役千金 & 西幻</button>
+        </div>
+      </div>
+
+      <div class="card word-card">
+        <span class="kana-tag" id="wordTag">少女漫 & 追星</span>
+        <div class="word-jp" id="wordJp" title="点击朗读">ドキドキ</div>
+        <div class="word-reveal" id="wordReveal">
+          <span class="word-placeholder">先试着自己读出声，再按 <b>空格</b> 或点击下方核对读音与意思</span>
+        </div>
+        <div class="stage-actions" id="wordActionsBefore">
+          <button class="btn" id="btnWordSpeak">🔊 直接听发音</button>
+          <button class="btn btn-primary" id="btnWordShow">👀 核对答案 (Space)</button>
+        </div>
+        <div class="stage-actions" id="wordActionsAfter" style="display: none;">
+          <button class="btn" id="btnWordAgain">↺ 刚才卡壳了，过会儿再练 (←)</button>
+          <button class="btn btn-ok" id="btnWordKnown">✓ 秒认过关 (→ / Enter)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: FULL CHART & TWINS -->
+    <section class="panel" id="panel-chart">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📚 完整五十音对照表（点击任意假名发音 · 每行可整行朗读或直接单行特训）</div>
+          <div class="legend">
+            <span><i class="legend-dot" style="background: var(--ok-soft); border: 1px solid #b7e3ce;"></i>秒认</span>
+            <span><i class="legend-dot" style="background: var(--warn-soft); border: 1px solid #f0d3a6;"></i>需提速</span>
+            <span><i class="legend-dot" style="background: var(--err-soft); border: 1px solid #f2bfc5;"></i>易错</span>
+          </div>
+        </div>
+
+        <div class="chart-toolbar">
+          <div class="config-group">
+            <span class="config-label">显示模式：</span>
+            <span class="chip selected" data-chart-view="both">平片并排对照（黑平 / 红片）</span>
+            <span class="chip" data-chart-view="k">主看片假名</span>
+            <span class="chip" data-chart-view="h">主看平假名</span>
+          </div>
+          <div class="config-group">
+            <span class="chip selected" id="btnToggleOrigin">汉字字源：开</span>
+            <span class="chip selected" id="btnToggleHeatmap">熟练度底色：开</span>
+          </div>
+        </div>
+
+        <div class="chart-jumps">
+          <a class="chip" href="#sec-seion" style="text-decoration:none;">清音 (46)</a>
+          <a class="chip" href="#sec-dakuon" style="text-decoration:none;">浊音/半浊音 (25)</a>
+          <a class="chip" href="#sec-youon" style="text-decoration:none;">拗音 (33)</a>
+          <a class="chip" href="#sec-ext" style="text-decoration:none;">外来语组合 (18)</a>
+          <a class="chip" href="#sec-twins" style="text-decoration:none;">😈 易混片假名魔王</a>
+        </div>
+
+        <div class="origin-inspector" id="originInspector"></div>
+
+        <div id="chartContainer"></div>
+      </div>
+
+      <div class="card" id="sec-twins">
+        <div class="card-header">
+          <div class="card-title">😈 易混片假名魔王对比区（点击任意假名听发音）</div>
+          <button class="btn btn-primary" id="btnTrainTwinsNow">马上专练这组魔王 →</button>
+        </div>
+        <div class="twins-grid" id="twinsGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CLOUD SYNC MODAL -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>☁️ 多设备自动云同步（GitHub 私有存档）</h3>
+        <button class="mini-btn" id="btnCloseSyncModal">✕</button>
+      </div>
+
+      <div class="sync-steps">
+        <b>只需 1 次配置，永久 0 元自动同步（电脑 + iPad 通用）：</b><br/>
+        1. 点此打开 GitHub 生成密钥：<a href="https://github.com/settings/tokens/new?scopes=gist&description=kana-trainer-sync" target="_blank" rel="noopener">一键打开 Token 页面（已自动勾选 gist 权限）↗</a><br/>
+        2. 有效期选 <b>No expiration</b>（永不过期），拉到底点绿色 <b>Generate token</b>，复制 <code>ghp_...</code> 粘到下面。<br/>
+        3. 换别的电脑或 iPad 打开网址，<b>只需粘贴同一个密钥</b>，它会自动找回你的云端存档！
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label">GitHub Token（仅存在本机浏览器，绝不上传）</label>
+        <input type="password" class="field-input" id="inputGhToken" placeholder="粘贴 ghp_... 开头的密钥" autocomplete="off" />
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label">云端存档 Gist ID（留空即可自动查找/创建）</label>
+        <input type="text" class="field-input" id="inputGhGistId" placeholder="自动识别，通常无需手填" autocomplete="off" />
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-primary" id="btnConnectSync">☁️ 连接并立即同步</button>
+        <button class="btn" id="btnManualSync" style="display:none;">🔄 立即双向同步</button>
+        <button class="btn" id="btnDisconnectSync" style="display:none;">断开同步</button>
+      </div>
+
+      <div class="sync-status-msg" id="syncStatusMsg"></div>
+
+      <hr class="modal-divider" />
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-muted);">
+        <span>离线备用：也可以手动导出 / 导入 JSON 存档文件</span>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-btn" id="btnExportJson">导出备份</button>
+          <button class="mini-btn" id="btnImportJson">导入备份</button>
+          <input type="file" id="fileImportJson" accept=".json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== 1. KANA DATA =====================
+    const SEION_ROWS = [
+      { id: 'a', label: 'ア行' },
+      { id: 'ka', label: 'カ行' },
+      { id: 'sa', label: 'サ行' },
+      { id: 'ta', label: 'タ行' },
+      { id: 'na', label: 'ナ行' },
+      { id: 'ha', label: 'ハ行' },
+      { id: 'ma', label: 'マ行' },
+      { id: 'ya', label: 'ヤ行' },
+      { id: 'ra', label: 'ラ行' },
+      { id: 'wa', label: 'ワ行' }
+    ];
+
+    // Each item: { id, h, k, r (display), accept: [...], cat, row }
+    const KANA_DATA = [
+      // Seion (46)
+      { id: 'a', h: 'あ', k: 'ア', r: 'a', accept: ['a'], cat: 'seion', row: 'a' },
+      { id: 'i', h: 'い', k: 'イ', r: 'i', accept: ['i'], cat: 'seion', row: 'a' },
+      { id: 'u', h: 'う', k: 'ウ', r: 'u', accept: ['u'], cat: 'seion', row: 'a' },
+      { id: 'e', h: 'え', k: 'エ', r: 'e', accept: ['e'], cat: 'seion', row: 'a' },
+      { id: 'o', h: 'お', k: 'オ', r: 'o', accept: ['o'], cat: 'seion', row: 'a' },
+
+      { id: 'ka', h: 'か', k: 'カ', r: 'ka', accept: ['ka'], cat: 'seion', row: 'ka' },
+      { id: 'ki', h: 'き', k: 'キ', r: 'ki', accept: ['ki'], cat: 'seion', row: 'ka' },
+      { id: 'ku', h: 'く', k: 'ク', r: 'ku', accept: ['ku'], cat: 'seion', row: 'ka' },
+      { id: 'ke', h: 'け', k: 'ケ', r: 'ke', accept: ['ke'], cat: 'seion', row: 'ka' },
+      { id: 'ko', h: 'こ', k: 'コ', r: 'ko', accept: ['ko'], cat: 'seion', row: 'ka' },
+
+      { id: 'sa', h: 'さ', k: 'サ', r: 'sa', accept: ['sa'], cat: 'seion', row: 'sa' },
+      { id: 'shi', h: 'し', k: 'シ', r: 'shi', accept: ['shi', 'si'], cat: 'seion', row: 'sa' },
+      { id: 'su', h: 'す', k: 'ス', r: 'su', accept: ['su'], cat: 'seion', row: 'sa' },
+      { id: 'se', h: 'せ', k: 'セ', r: 'se', accept: ['se'], cat: 'seion', row: 'sa' },
+      { id: 'so', h: 'そ', k: 'ソ', r: 'so', accept: ['so'], cat: 'seion', row: 'sa' },
+
+      { id: 'ta', h: 'た', k: 'タ', r: 'ta', accept: ['ta'], cat: 'seion', row: 'ta' },
+      { id: 'chi', h: 'ち', k: 'チ', r: 'chi', accept: ['chi', 'ti'], cat: 'seion', row: 'ta' },
+      { id: 'tsu', h: 'つ', k: 'ツ', r: 'tsu', accept: ['tsu', 'tu'], cat: 'seion', row: 'ta' },
+      { id: 'te', h: 'て', k: 'テ', r: 'te', accept: ['te'], cat: 'seion', row: 'ta' },
+      { id: 'to', h: 'と', k: 'ト', r: 'to', accept: ['to'], cat: 'seion', row: 'ta' },
+
+      { id: 'na', h: 'な', k: 'ナ', r: 'na', accept: ['na'], cat: 'seion', row: 'na' },
+      { id: 'ni', h: 'に', k: 'ニ', r: 'ni', accept: ['ni'], cat: 'seion', row: 'na' },
+      { id: 'nu', h: 'ぬ', k: 'ヌ', r: 'nu', accept: ['nu'], cat: 'seion', row: 'na' },
+      { id: 'ne', h: 'ね', k: 'ネ', r: 'ne', accept: ['ne'], cat: 'seion', row: 'na' },
+      { id: 'no', h: 'の', k: 'ノ', r: 'no', accept: ['no'], cat: 'seion', row: 'na' },
+
+      { id: 'ha', h: 'は', k: 'ハ', r: 'ha', accept: ['ha'], cat: 'seion', row: 'ha' },
+      { id: 'hi', h: 'ひ', k: 'ヒ', r: 'hi', accept: ['hi'], cat: 'seion', row: 'ha' },
+      { id: 'fu', h: 'ふ', k: 'フ', r: 'fu', accept: ['fu', 'hu'], cat: 'seion', row: 'ha' },
+      { id: 'he', h: 'へ', k: 'ヘ', r: 'he', accept: ['he'], cat: 'seion', row: 'ha' },
+      { id: 'ho', h: 'ほ', k: 'ホ', r: 'ho', accept: ['ho'], cat: 'seion', row: 'ha' },
+
+      { id: 'ma', h: 'ま', k: 'マ', r: 'ma', accept: ['ma'], cat: 'seion', row: 'ma' },
+      { id: 'mi', h: 'み', k: 'ミ', r: 'mi', accept: ['mi'], cat: 'seion', row: 'ma' },
+      { id: 'mu', h: 'む', k: 'ム', r: 'mu', accept: ['mu'], cat: 'seion', row: 'ma' },
+      { id: 'me', h: 'め', k: 'メ', r: 'me', accept: ['me'], cat: 'seion', row: 'ma' },
+      { id: 'mo', h: 'も', k: 'モ', r: 'mo', accept: ['mo'], cat: 'seion', row: 'ma' },
+
+      { id: 'ya', h: 'や', k: 'ヤ', r: 'ya', accept: ['ya'], cat: 'seion', row: 'ya' },
+      { id: 'yu', h: 'ゆ', k: 'ユ', r: 'yu', accept: ['yu'], cat: 'seion', row: 'ya' },
+      { id: 'yo', h: 'よ', k: 'ヨ', r: 'yo', accept: ['yo'], cat: 'seion', row: 'ya' },
+
+      { id: 'ra', h: 'ら', k: 'ラ', r: 'ra', accept: ['ra'], cat: 'seion', row: 'ra' },
+      { id: 'ri', h: 'り', k: 'リ', r: 'ri', accept: ['ri'], cat: 'seion', row: 'ra' },
+      { id: 'ru', h: 'る', k: 'ル', r: 'ru', accept: ['ru'], cat: 'seion', row: 'ra' },
+      { id: 're', h: 'れ', k: 'レ', r: 're', accept: ['re'], cat: 'seion', row: 'ra' },
+      { id: 'ro', h: 'ろ', k: 'ロ', r: 'ro', accept: ['ro'], cat: 'seion', row: 'ra' },
+
+      { id: 'wa', h: 'わ', k: 'ワ', r: 'wa', accept: ['wa'], cat: 'seion', row: 'wa' },
+      { id: 'wo', h: 'を', k: 'ヲ', r: 'wo', accept: ['wo', 'o'], cat: 'seion', row: 'wa' },
+      { id: 'n', h: 'ん', k: 'ン', r: 'n', accept: ['n', 'nn'], cat: 'seion', row: 'wa' },
+
+      // Dakuon & Handakuon (25)
+      { id: 'ga', h: 'が', k: 'ガ', r: 'ga', accept: ['ga'], cat: 'dakuon', row: 'ga' },
+      { id: 'gi', h: 'ぎ', k: 'ギ', r: 'gi', accept: ['gi'], cat: 'dakuon', row: 'ga' },
+      { id: 'gu', h: 'ぐ', k: 'グ', r: 'gu', accept: ['gu'], cat: 'dakuon', row: 'ga' },
+      { id: 'ge', h: 'げ', k: 'ゲ', r: 'ge', accept: ['ge'], cat: 'dakuon', row: 'ga' },
+      { id: 'go', h: 'ご', k: 'ゴ', r: 'go', accept: ['go'], cat: 'dakuon', row: 'ga' },
+
+      { id: 'za', h: 'ざ', k: 'ザ', r: 'za', accept: ['za'], cat: 'dakuon', row: 'za' },
+      { id: 'ji', h: 'じ', k: 'ジ', r: 'ji', accept: ['ji', 'zi'], cat: 'dakuon', row: 'za' },
+      { id: 'zu', h: 'ず', k: 'ズ', r: 'zu', accept: ['zu'], cat: 'dakuon', row: 'za' },
+      { id: 'ze', h: 'ぜ', k: 'ゼ', r: 'ze', accept: ['ze'], cat: 'dakuon', row: 'za' },
+      { id: 'zo', h: 'ぞ', k: 'ゾ', r: 'zo', accept: ['zo'], cat: 'dakuon', row: 'za' },
+
+      { id: 'da', h: 'だ', k: 'ダ', r: 'da', accept: ['da'], cat: 'dakuon', row: 'da' },
+      { id: 'di', h: 'ぢ', k: 'ヂ', r: 'ji (di)', accept: ['di', 'ji', 'zi'], cat: 'dakuon', row: 'da' },
+      { id: 'du', h: 'づ', k: 'ヅ', r: 'zu (du)', accept: ['du', 'zu'], cat: 'dakuon', row: 'da' },
+      { id: 'de', h: 'で', k: 'デ', r: 'de', accept: ['de'], cat: 'dakuon', row: 'da' },
+      { id: 'do', h: 'ど', k: 'ド', r: 'do', accept: ['do'], cat: 'dakuon', row: 'da' },
+
+      { id: 'ba', h: 'ば', k: 'バ', r: 'ba', accept: ['ba'], cat: 'dakuon', row: 'ba' },
+      { id: 'bi', h: 'び', k: 'ビ', r: 'bi', accept: ['bi'], cat: 'dakuon', row: 'ba' },
+      { id: 'bu', h: 'ぶ', k: 'ブ', r: 'bu', accept: ['bu'], cat: 'dakuon', row: 'ba' },
+      { id: 'be', h: 'べ', k: 'ベ', r: 'be', accept: ['be'], cat: 'dakuon', row: 'ba' },
+      { id: 'bo', h: 'ぼ', k: 'ボ', r: 'bo', accept: ['bo'], cat: 'dakuon', row: 'ba' },
+
+      { id: 'pa', h: 'ぱ', k: 'パ', r: 'pa', accept: ['pa'], cat: 'dakuon', row: 'pa' },
+      { id: 'pi', h: 'ぴ', k: 'ピ', r: 'pi', accept: ['pi'], cat: 'dakuon', row: 'pa' },
+      { id: 'pu', h: 'ぷ', k: 'プ', r: 'pu', accept: ['pu'], cat: 'dakuon', row: 'pa' },
+      { id: 'pe', h: 'ぺ', k: 'ペ', r: 'pe', accept: ['pe'], cat: 'dakuon', row: 'pa' },
+      { id: 'po', h: 'ぽ', k: 'ポ', r: 'po', accept: ['po'], cat: 'dakuon', row: 'pa' },
+
+      // Youon (33)
+      { id: 'kya', h: 'きゃ', k: 'キャ', r: 'kya', accept: ['kya'], cat: 'youon', row: 'y' },
+      { id: 'kyu', h: 'きゅ', k: 'キュ', r: 'kyu', accept: ['kyu'], cat: 'youon', row: 'y' },
+      { id: 'kyo', h: 'きょ', k: 'キョ', r: 'kyo', accept: ['kyo'], cat: 'youon', row: 'y' },
+
+      { id: 'sha', h: 'しゃ', k: 'シャ', r: 'sha', accept: ['sha', 'sya'], cat: 'youon', row: 'y' },
+      { id: 'shu', h: 'しゅ', k: 'シュ', r: 'shu', accept: ['shu', 'syu'], cat: 'youon', row: 'y' },
+      { id: 'sho', h: 'しょ', k: 'ショ', r: 'sho', accept: ['sho', 'syo'], cat: 'youon', row: 'y' },
+
+      { id: 'cha', h: 'ちゃ', k: 'チャ', r: 'cha', accept: ['cha', 'tya', 'cya'], cat: 'youon', row: 'y' },
+      { id: 'chu', h: 'ちゅ', k: 'チュ', r: 'chu', accept: ['chu', 'tyu', 'cyu'], cat: 'youon', row: 'y' },
+      { id: 'cho', h: 'ちょ', k: 'チョ', r: 'cho', accept: ['cho', 'tyo', 'cyo'], cat: 'youon', row: 'y' },
+
+      { id: 'nya', h: 'にゃ', k: 'ニャ', r: 'nya', accept: ['nya'], cat: 'youon', row: 'y' },
+      { id: 'nyu', h: 'にゅ', k: 'ニュ', r: 'nyu', accept: ['nyu'], cat: 'youon', row: 'y' },
+      { id: 'nyo', h: 'にょ', k: 'ニョ', r: 'nyo', accept: ['nyo'], cat: 'youon', row: 'y' },
+
+      { id: 'hya', h: 'ひゃ', k: 'ヒャ', r: 'hya', accept: ['hya'], cat: 'youon', row: 'y' },
+      { id: 'hyu', h: 'ひゅ', k: 'ヒュ', r: 'hyu', accept: ['hyu'], cat: 'youon', row: 'y' },
+      { id: 'hyo', h: 'ひょ', k: 'ヒョ', r: 'hyo', accept: ['hyo'], cat: 'youon', row: 'y' },
+
+      { id: 'mya', h: 'みゃ', k: 'ミャ', r: 'mya', accept: ['mya'], cat: 'youon', row: 'y' },
+      { id: 'myu', h: 'みゅ', k: 'ミュ', r: 'myu', accept: ['myu'], cat: 'youon', row: 'y' },
+      { id: 'myo', h: 'みょ', k: 'ミョ', r: 'myo', accept: ['myo'], cat: 'youon', row: 'y' },
+
+      { id: 'rya', h: 'りゃ', k: 'リャ', r: 'rya', accept: ['rya'], cat: 'youon', row: 'y' },
+      { id: 'ryu', h: 'りゅ', k: 'リュ', r: 'ryu', accept: ['ryu'], cat: 'youon', row: 'y' },
+      { id: 'ryo', h: 'りょ', k: 'リョ', r: 'ryo', accept: ['ryo'], cat: 'youon', row: 'y' },
+
+      { id: 'gya', h: 'ぎゃ', k: 'ギャ', r: 'gya', accept: ['gya'], cat: 'youon', row: 'y' },
+      { id: 'gyu', h: 'ぎゅ', k: 'ギュ', r: 'gyu', accept: ['gyu'], cat: 'youon', row: 'y' },
+      { id: 'gyo', h: 'ぎょ', k: 'ギョ', r: 'gyo', accept: ['gyo'], cat: 'youon', row: 'y' },
+
+      { id: 'ja', h: 'じゃ', k: 'ジャ', r: 'ja', accept: ['ja', 'jya', 'zya'], cat: 'youon', row: 'y' },
+      { id: 'ju', h: 'じゅ', k: 'ジュ', r: 'ju', accept: ['ju', 'jyu', 'zyu'], cat: 'youon', row: 'y' },
+      { id: 'jo', h: 'じょ', k: 'ジョ', r: 'jo', accept: ['jo', 'jyo', 'zyo'], cat: 'youon', row: 'y' },
+
+      { id: 'bya', h: 'びゃ', k: 'ビャ', r: 'bya', accept: ['bya'], cat: 'youon', row: 'y' },
+      { id: 'byu', h: 'びゅ', k: 'ビュ', r: 'byu', accept: ['byu'], cat: 'youon', row: 'y' },
+      { id: 'byo', h: 'びょ', k: 'ビョ', r: 'byo', accept: ['byo'], cat: 'youon', row: 'y' },
+
+      { id: 'pya', h: 'ぴゃ', k: 'ピャ', r: 'pya', accept: ['pya'], cat: 'youon', row: 'y' },
+      { id: 'pyu', h: 'ぴゅ', k: 'ピュ', r: 'pyu', accept: ['pyu'], cat: 'youon', row: 'y' },
+      { id: 'pyo', h: 'ぴょ', k: 'ピョ', r: 'pyo', accept: ['pyo'], cat: 'youon', row: 'y' },
+
+      // Extended Katakana (Loanwords, 18)
+      { id: 'fa', h: '', k: 'ファ', r: 'fa', accept: ['fa'], cat: 'ext', row: 'ext' },
+      { id: 'fi', h: '', k: 'フィ', r: 'fi', accept: ['fi'], cat: 'ext', row: 'ext' },
+      { id: 'fe', h: '', k: 'フェ', r: 'fe', accept: ['fe'], cat: 'ext', row: 'ext' },
+      { id: 'fo', h: '', k: 'フォ', r: 'fo', accept: ['fo'], cat: 'ext', row: 'ext' },
+      { id: 'ti', h: '', k: 'ティ', r: 'ti', accept: ['ti', 'thi'], cat: 'ext', row: 'ext' },
+      { id: 'di_ext', h: '', k: 'ディ', r: 'di', accept: ['di', 'dhi'], cat: 'ext', row: 'ext' },
+      { id: 'dyu', h: '', k: 'デュ', r: 'dyu', accept: ['dyu', 'dhu'], cat: 'ext', row: 'ext' },
+      { id: 'che', h: '', k: 'チェ', r: 'che', accept: ['che', 'tye'], cat: 'ext', row: 'ext' },
+      { id: 'she', h: '', k: 'シェ', r: 'she', accept: ['she', 'sye'], cat: 'ext', row: 'ext' },
+      { id: 'je', h: '', k: 'ジェ', r: 'je', accept: ['je', 'jye', 'zye'], cat: 'ext', row: 'ext' },
+      { id: 'wi', h: '', k: 'ウィ', r: 'wi', accept: ['wi'], cat: 'ext', row: 'ext' },
+      { id: 'we', h: '', k: 'ウェ', r: 'we', accept: ['we'], cat: 'ext', row: 'ext' },
+      { id: 'wo_ext', h: '', k: 'ウォ', r: 'wo', accept: ['wo'], cat: 'ext', row: 'ext' },
+      { id: 'va', h: '', k: 'ヴァ', r: 'va', accept: ['va'], cat: 'ext', row: 'ext' },
+      { id: 'vi', h: '', k: 'ヴィ', r: 'vi', accept: ['vi'], cat: 'ext', row: 'ext' },
+      { id: 'vu', h: '', k: 'ヴ', r: 'vu', accept: ['vu'], cat: 'ext', row: 'ext' },
+      { id: 've', h: '', k: 'ヴェ', r: 've', accept: ['ve'], cat: 'ext', row: 'ext' },
+      { id: 'vo', h: '', k: 'ヴォ', r: 'vo', accept: ['vo'], cat: 'ext', row: 'ext' }
+    ];
+
+    const KANA_MAP = Object.fromEntries(KANA_DATA.map(x => [x.id, x]));
+
+    // Look-alike twins groups
+    const TWINS_GROUPS = [
+      {
+        ids: ['shi', 'tsu'],
+        tip: 'シ (shi) 两点竖着排、长画从下往上提（像 し）；ツ (tsu) 两点横着排、长画从上往下撇（像 つ）。'
+      },
+      {
+        ids: ['so', 'n'],
+        tip: 'ン (n) 一点偏左、长画从下往上提（像 ん）；ソ (so) 两笔从上往下撇（像 そ 的起笔）。'
+      },
+      {
+        ids: ['ku', 'ke', 'ta'],
+        tip: 'ク (ku) 光溜溜没横线；ケ (ke) 右边长出一横；タ (ta) 中间多一点（像中文“夕”）。'
+      },
+      {
+        ids: ['wa', 'u', 'fu'],
+        tip: 'フ (fu) 只有一折；ワ (wa) 左边多一竖像倒扣的杯子；ウ (u) 顶上多了一根小天线。'
+      },
+      {
+        ids: ['su', 'nu'],
+        tip: 'ス (su) 短捺靠在右侧；ヌ (nu) 一捺直接穿过去（像中文“又”）。'
+      },
+      {
+        ids: ['ko', 'yu', 'yo'],
+        tip: 'コ (ko) 开口朝左两横齐平；ユ (yu) 底横往左右伸长；ヨ (yo) 中间多一横像“E”反写。'
+      },
+      {
+        ids: ['a', 'ma'],
+        tip: 'ア (a) 下面是一撇弯下来；マ (ma) 下面只是一个小点。'
+      },
+      {
+        ids: ['re', 'ru'],
+        tip: 'レ (re) 只有一笔勾起来；ル (ru) 左边多了一撇（像两只脚）。'
+      }
+    ];
+
+    const TWIN_IDS = [...new Set(TWINS_GROUPS.flatMap(g => g.ids))];
+    const TWIN_TIP_BY_ID = {};
+    TWINS_GROUPS.forEach(g => {
+      g.ids.forEach(id => { TWIN_TIP_BY_ID[id] = g.tip; });
+    });
+
+    // Standard Kanji origins (字源) for all 46 Seion kana: { hk, hNote, kk, kNote }
+    const KANA_ORIGIN = {
+      a:   { hk: '安', hNote: '“安”字草书连笔演化，下部圆润成圈', kk: '阿', kNote: '取“阿”的左耳刀旁「阝」，变直拉长' },
+      i:   { hk: '以', hNote: '“以”字草书，简化为左右两弧笔', kk: '伊', kNote: '直接取“伊”的左单人旁「亻」' },
+      u:   { hk: '宇', hNote: '“宇”字草书，上面一点下面一弯', kk: '宇', kNote: '直接取“宇”的宝盖头「宀」' },
+      e:   { hk: '衣', hNote: '“衣”字草书连写，像折起来的衣领', kk: '江', kNote: '直接取“江”的右半边「工」' },
+      o:   { hk: '於', hNote: '“於”字草书演化，右侧留一点', kk: '於', kNote: '取“於”左半边，简化成「才」字形' },
+
+      ka:  { hk: '加', hNote: '“加”字草书，左“力”右“口”缩成一点', kk: '加', kNote: '直接取“加”的左半边「力」' },
+      ki:  { hk: '幾', hNote: '“幾”字草书，两横一竖下面带弯', kk: '幾', kNote: '取“幾”中间两横一斜竖（也像钥匙 Key）' },
+      ku:  { hk: '久', hNote: '“久”字草书一笔折弯，像尖尖的鸟嘴', kk: '久', kNote: '取“久”字上半截「𠂊」' },
+      ke:  { hk: '計', hNote: '“計”字草书，左言字旁变一竖 + 右“十”', kk: '介', kNote: '取“介”字的撇、横、撇折画' },
+      ko:  { hk: '己', hNote: '“己”字草书，只留上下两笔弧线', kk: '己', kNote: '取“己”字上半个开口框「コ」' },
+
+      sa:  { hk: '左', hNote: '“左”字草书，一横一斜加下弧', kk: '散', kNote: '取“散”字左上角的草字头「艹」' },
+      shi: { hk: '之', hNote: '“之”字草书拉直成竖弯，像吸管', kk: '之', kNote: '“之”草书化作三点水，长画从下往上提' },
+      su:  { hk: '寸', hNote: '“寸”字草书，中间打个小圈往下垂', kk: '須', kNote: '取“須”字右下角一折加短捺' },
+      se:  { hk: '世', hNote: '“世”字草书，省去右边一笔', kk: '世', kNote: '楷书“世”省去中间一竖，保留骨架' },
+      so:  { hk: '曽', hNote: '“曽”字草书一笔连写到底', kk: '曽', kNote: '取“曽”顶上两点加一撇（从上往下撇）' },
+
+      ta:  { hk: '太', hNote: '“太”字草书，左边“十”右边两点变“こ”', kk: '多', kNote: '直接取“多”字的一半「夕」' },
+      chi: { hk: '知', hNote: '“知”字草书，外形很像数字 5', kk: '千', kNote: '直接演化自汉字「千」（千读音近 chi）' },
+      tsu: { hk: '川', hNote: '“川”字草书连成一道圆弧', kk: '川', kNote: '“川”的三竖变横排两点 + 从上往下长撇' },
+      te:  { hk: '天', hNote: '“天”字草书，一横顺势往下弯', kk: '天', kNote: '取“天”字上半部，省去右边一捺' },
+      to:  { hk: '止', hNote: '“止”字草书，一斜一弯相接', kk: '止', kNote: '取“止”的竖画和右短横，形似「卜」' },
+
+      na:  { hk: '奈', hNote: '“奈”字草书，左上“十”右下绕圈', kk: '奈', kNote: '取“奈”字左上角的一横一撇' },
+      ni:  { hk: '仁', hNote: '“仁”字草书，左单人旁 + 右“二”', kk: '仁', kNote: '直接取“仁”的右半边「二」' },
+      nu:  { hk: '奴', hNote: '“奴”字草书，右下角连笔打圈', kk: '奴', kNote: '直接取“奴”的右半边「又」' },
+      ne:  { hk: '祢', hNote: '“祢”字草书，左一竖右绕圈', kk: '祢', kNote: '直接取“祢”的左偏旁示字旁「礻」' },
+      no:  { hk: '乃', hNote: '“乃”字草书一笔画圆', kk: '乃', kNote: '只取“乃”字的第一笔一撇「ノ」' },
+
+      ha:  { hk: '波', hNote: '“波”字草书，左三点水变一竖 + 右“皮”', kk: '八', kNote: '直接来自汉字「八」（古音接近 ha）' },
+      hi:  { hk: '比', hNote: '“比”字草书连成一道大圆弧，像笑脸', kk: '比', kNote: '直接取“比”字的一半「匕」' },
+      fu:  { hk: '不', hNote: '“不”字草书，中间一弯两边加点', kk: '不', kNote: '取“不”字顶部的一横一撇「フ」' },
+      he:  { hk: '部', hNote: '取“部”右耳刀旁折角，像一座小山', kk: '部', kNote: '与平假名同源，棱角更分明的一座小山' },
+      ho:  { hk: '保', hNote: '“保”字草书，左一竖右两横加圈', kk: '保', kNote: '直接取“保”字右下角的「木」' },
+
+      ma:  { hk: '末', hNote: '“末”字草书，两横加下面打圈', kk: '末', kNote: '取“末”字上半部分一横折加右下一点' },
+      mi:  { hk: '美', hNote: '“美”字草书，像数字 21 连写', kk: '三', kNote: '直接来自汉字「三」，三横微微向右斜' },
+      mu:  { hk: '武', hNote: '“武”字草书连笔加右上一点', kk: '牟', kNote: '取“牟”字上半部的私字头「厶」' },
+      me:  { hk: '女', hNote: '“女”字草书，两笔交叉绕圆（比 ぬ 少一圈）', kk: '女', kNote: '取“女”字中间交叉的两笔「×」' },
+      mo:  { hk: '毛', hNote: '“毛”字草书，先竖弯再穿两横', kk: '毛', kNote: '楷书“毛”去掉顶上一撇，规整方正' },
+
+      ya:  { hk: '也', hNote: '“也”字草书，横折加一点一斜竖', kk: '也', kNote: '保留“也”的横折和斜竖骨架' },
+      yu:  { hk: '由', hNote: '“由”字草书，绕圆后一竖穿心', kk: '由', kNote: '取“由”字框的右下半部，底横伸长' },
+      yo:  { hk: '与', hNote: '“与”字草书，一短横加一竖打圈', kk: '與', kNote: '取繁体“與”右上角的三横一竖「ヨ」' },
+
+      ra:  { hk: '良', hNote: '“良”字草书，上面一点下面弯钩', kk: '良', kNote: '取“良”字上部横折简化成两笔' },
+      ri:  { hk: '利', hNote: '取“利”字右边的立刀旁「刂」，带弧度', kk: '利', kNote: '同样取“利”的立刀旁「刂」，更挺直' },
+      ru:  { hk: '留', hNote: '“留”字草书，像数字 3 尾巴打个圈', kk: '流', kNote: '取“流”字右下角的一撇一竖弯钩' },
+      re:  { hk: '礼', hNote: '“礼”字草书，一竖加弯折向外挑', kk: '礼', kNote: '直接取“礼”字右边的竖弯钩「乚」' },
+      ro:  { hk: '呂', hNote: '“呂”字草书，像不打圈的 3（对比 る）', kk: '呂', kNote: '直接取“呂”字上面的一个「口」' },
+
+      wa:  { hk: '和', hNote: '“和”字草书，左一竖右大圆弧', kk: '和', kNote: '取“和”右半边「口」省去底横' },
+      wo:  { hk: '遠', hNote: '“遠”字草书演化，现在几乎只作助词使用', kk: '乎', kNote: '取“乎”字上半部两横一撇' },
+      n:   { hk: '无', hNote: '“无”字草书，外形很像小写字母 h / n', kk: '尓', kNote: '取“尓”左点加长画从下往上提（拨音）' }
+    };
+
+    // ===================== 2. MANGA WORDS DATA =====================
+    const MANGA_WORDS = [
+      // Shoujo & Idol
+      { jp: 'アイドル', r: 'a i do ru', cn: '偶像 (idol)', cat: 'shoujo', note: '《多闻君》《为了让我推知道我》超高频' },
+      { jp: 'ファンサ', r: 'fa n sa', cn: '粉丝福利 (fan service)', cat: 'shoujo', note: '含外来语组合 ファ' },
+      { jp: 'イケメン', r: 'i ke me n', cn: '大帅哥', cat: 'shoujo', note: '少女漫每卷必出现' },
+      { jp: 'ギャップ', r: 'gya p pu', cn: '反差萌 (gap)', cat: 'shoujo', note: '含拗音 ギャ + 促音 ッ' },
+      { jp: 'キュン', r: 'kyu n', cn: '心动瞬间', cat: 'shoujo', note: '含拗音 キュ + 易混 ン' },
+      { jp: 'キス', r: 'ki su', cn: '亲吻 (kiss)', cat: 'shoujo', note: '《吻上致命旋律》常见词' },
+      { jp: 'ライブ', r: 'ra i bu', cn: '演唱会 / 现场演出 (live)', cat: 'shoujo', note: '追星漫高频' },
+      { jp: 'グッズ', r: 'gu z zu / gu t su', cn: '周边谷子 (goods)', cat: 'shoujo', note: '含促音 ッ + 浊音 ズ' },
+      { jp: 'ヤンキー', r: 'ya n kiー', cn: '不良少年', cat: 'shoujo', note: '《眼镜，有时是不良》书名词' },
+      { jp: 'モンスター', r: 'mo n su taー', cn: '野兽 / 怪物 (monster)', cat: 'shoujo', note: '《春日暴风雨与野兽》书名词' },
+      { jp: 'スパダリ', r: 'su pa da ri', cn: '完美好男人 (Super Darling)', cat: 'shoujo', note: '《美丽人偶的完美婚约》书名词' },
+      { jp: 'ヴィラン', r: 'vi ra n', cn: '反派 / 恶役 (villain)', cat: 'shoujo', note: '含外来语 ヴィ（《小恶魔陷入情网》）' },
+      { jp: 'ヒロイン', r: 'hi ro i n', cn: '女主角 (heroine)', cat: 'shoujo', note: '注意结尾的 ン' },
+      { jp: 'ハッピー', r: 'ha p piー', cn: '开心 / 幸福 (happy)', cat: 'shoujo', note: '含促音 ッ + 长音 ー' },
+      { jp: 'メダリスト', r: 'me da ri su to', cn: '奖牌得主 (medalist)', cat: 'shoujo', note: '《金牌得主》日文原名！' },
+      { jp: 'パンダ', r: 'pa n da', cn: '熊猫 (panda)', cat: 'shoujo', note: '《恋恋熊猫》高频词' },
+      { jp: 'ストロベリー', r: 'su to ro be riー', cn: '草莓 (strawberry)', cat: 'shoujo', note: '长片假名分节拼读练习' },
+      { jp: 'シスコン', r: 'shi su ko n', cn: '妹控 (sister complex)', cat: 'shoujo', note: '《妹控老哥好烦》书名词！含 シ & ン' },
+      { jp: 'プライド', r: 'pu ra i do', cn: '自尊心 (pride)', cat: 'shoujo', note: '傲娇角色高频词' },
+      { jp: 'イメージ', r: 'i meー ji', cn: '印象 / 形象 (image)', cat: 'shoujo', note: '含长音 ー + 浊音 ジ' },
+
+      // SFX
+      { jp: 'ドキドキ', r: 'do ki do ki', cn: '心跳扑通扑通', cat: 'sfx', note: '少女漫出场率 No.1 拟声词' },
+      { jp: 'キラキラ', r: 'ki ra ki ra', cn: '闪闪发光 / 亮晶晶', cat: 'sfx', note: '帅哥出场自带特效词' },
+      { jp: 'ニコニコ', r: 'ni ko ni ko', cn: '笑眯眯', cat: 'sfx', note: '注意 コ 的字形' },
+      { jp: 'モヤモヤ', r: 'mo ya mo ya', cn: '心里闷闷的 / 纠结', cat: 'sfx', note: '吃醋或暗恋纠结时常用' },
+      { jp: 'ワクワク', r: 'wa ku wa ku', cn: '兴奋期待', cat: 'sfx', note: '练 ワ 和 ク 的区别！' },
+      { jp: 'イライラ', r: 'i ra i ra', cn: '烦躁 / 窝火', cat: 'sfx', note: '练 イ 和 ラ' },
+      { jp: 'ガーン', r: 'gaー n', cn: '晴天霹雳 / 受到打击', cat: 'sfx', note: '漫画经典石化特效音' },
+      { jp: 'シーン', r: 'shiー n', cn: '鸦雀无声 / 瞬间安静', cat: 'sfx', note: '魔王组合 シ + ー + ン！' },
+      { jp: 'ニヤリ', r: 'ni ya ri', cn: '得意一笑 / 坏笑', cat: 'sfx', note: '腹黑男主专属拟态词' },
+      { jp: 'チラッ', r: 'chi ra (停顿)', cn: '偷瞄一眼', cat: 'sfx', note: '末尾小 ッ 表示短促停顿' },
+      { jp: 'ガチャ', r: 'ga cha', cn: '开门声 / 扭蛋', cat: 'sfx', note: '含拗音 チャ' },
+      { jp: 'ギュッ', r: 'gyu (停顿)', cn: '紧紧抱住 / 攥紧', cat: 'sfx', note: '含拗音 ギュ + 小 ッ' },
+      { jp: 'ビクッ', r: 'bi ku (停顿)', cn: '吓一跳 / 浑身一颤', cat: 'sfx', note: '漫画超常见惊吓词' },
+      { jp: 'ピンポーン', r: 'pi n poー n', cn: '叮咚（门铃 / 答对）', cat: 'sfx', note: '含半浊音 ピ/ポ + ン' },
+      { jp: 'ソワソワ', r: 'so wa so wa', cn: '坐立不安 / 心里发慌', cat: 'sfx', note: '练 ソ 和 ワ！' },
+
+      // Daily
+      { jp: 'スマホ', r: 'su ma ho', cn: '智能手机 (smartphone)', cat: 'daily', note: '现代校园漫每话必见' },
+      { jp: 'カフェ', r: 'ka fe', cn: '咖啡馆 (cafe)', cat: 'daily', note: '含外来语 フェ' },
+      { jp: 'メール', r: 'meー ru', cn: '短信 / 邮件 (mail)', cat: 'daily', note: '练 メ 和 ル' },
+      { jp: 'クラス', r: 'ku ra su', cn: '班级 (class)', cat: 'daily', note: '校园漫基础词' },
+      { jp: 'テスト', r: 'te su to', cn: '考试 (test)', cat: 'daily', note: '练 テ ス ト' },
+      { jp: 'スカート', r: 'su kaー to', cn: '裙子 (skirt)', cat: 'daily', note: '含长音 ー' },
+      { jp: 'ケーキ', r: 'keー ki', cn: '蛋糕 (cake)', cat: 'daily', note: '练 ケ 和 キ' },
+      { jp: 'チョコレート', r: 'cho ko reー to', cn: '巧克力 (chocolate)', cat: 'daily', note: '情人节回必考词，含 チョ/レ' },
+      { jp: 'プレゼント', r: 'pu re ze n to', cn: '礼物 (present)', cat: 'daily', note: '生日/圣诞回高频' },
+      { jp: 'デート', r: 'deー to', cn: '约会 (date)', cat: 'daily', note: '含浊音 デ + 长音 ー' },
+      { jp: 'コンビニ', r: 'ko n bi ni', cn: '便利店 (convenience)', cat: 'daily', note: '超常用缩略外来语' },
+      { jp: 'バイト', r: 'ba i to', cn: '兼职打工 (Arbeit)', cat: 'daily', note: '大学生/高中生日常必备' },
+      { jp: 'タイミング', r: 'ta i mi n gu', cn: '时机 (timing)', cat: 'daily', note: '练 タ 和 ン' },
+      { jp: 'テンション', r: 'te n sho n', cn: '情绪 / 兴致 (tension)', cat: 'daily', note: '含拗音 ショ + 两个 ン' },
+      { jp: 'メッセージ', r: 'me s seー ji', cn: '消息 / 留言 (message)', cat: 'daily', note: '含促音 ッ + 长音 ー' },
+
+      // Fantasy & Villainess
+      { jp: 'プリンセス', r: 'pu ri n se su', cn: '公主 (princess)', cat: 'fantasy', note: '西幻基础词' },
+      { jp: 'ドレス', r: 'do re su', cn: '礼服 / 长裙 (dress)', cat: 'fantasy', note: '舞会剧情高频，练 レ/ス' },
+      { jp: 'ティアラ', r: 'ti a ra', cn: '王冠 / 皇冠 (tiara)', cat: 'fantasy', note: '含外来语 ティ' },
+      { jp: 'パーティー', r: 'paー tiー', cn: '宴会 / 派对 (party)', cat: 'fantasy', note: '含外来语 ティ + 长音 ー' },
+      { jp: 'ファンタジー', r: 'fa n ta jiー', cn: '奇幻 (fantasy)', cat: 'fantasy', note: '含外来语 ファ' },
+      { jp: 'フラグ', r: 'fu ra gu', cn: 'Flag / 剧情伏笔', cat: 'fantasy', note: '恶役千金转生漫必考词！' },
+      { jp: 'ルート', r: 'ruー to', cn: '攻略路线 (route)', cat: 'fantasy', note: '乙女游戏转生高频词' },
+      { jp: 'イベント', r: 'i be n to', cn: '剧情事件 (event)', cat: 'fantasy', note: '练 イ ベ ン ト' },
+      { jp: 'シナリオ', r: 'shi na ri o', cn: '剧本 / 剧情线 (scenario)', cat: 'fantasy', note: '含易混 シ' },
+      { jp: 'ラスボス', r: 'ra su bo su', cn: '最终 Boss (last boss)', cat: 'fantasy', note: '《最强外道终极boss女王》书名词！' },
+      { jp: 'メテオール', r: 'me te oー ru', cn: '流星 (météore)', cat: 'fantasy', note: '《君掩花间流星将至》书名词！' },
+      { jp: 'ナイト', r: 'na i to', cn: '骑士 / 夜晚 (knight/night)', cat: 'fantasy', note: '西幻超高频词' }
+    ];
+
+    // ===================== 3. STATE & STORAGE =====================
+    const STORAGE_KEY = 'kana_trainer_v1';
+
+    function makeWeek1Plan() {
+      return [
+        { day: 1, title: '起步：ア行 + カ行', note: '先去五十音表看一眼字源，再刷 25 题轻松开局', script: 'katakana', scopeType: 'rows', rows: ['a', 'ka'], target: 25, wordTarget: 5, done: false, progress: 0 },
+        { day: 2, title: '前半魔王：サ行 + タ行', note: '重点认清 シ / ツ / ソ 三大魔王，答错多看口诀', script: 'katakana', scopeType: 'rows', rows: ['sa', 'ta'], target: 35, wordTarget: 5, done: false, progress: 0 },
+        { day: 3, title: '汉字偏旁专场：ナ行 + ハ行', note: 'ヌ(又)、ネ(礻)、ハ(八)、ホ(木)，看字源记超快', script: 'katakana', scopeType: 'rows', rows: ['na', 'ha'], target: 35, wordTarget: 5, done: false, progress: 0 },
+        { day: 4, title: '下半表收尾：マ・ヤ・ラ・ワ行', note: '收尾剩下一半，重点区分 ン / レ / ル / ユ / ヨ', script: 'katakana', scopeType: 'rows', rows: ['ma', 'ya', 'ra', 'wa'], target: 40, wordTarget: 8, done: false, progress: 0 },
+        { day: 5, title: '单挑易混片假名魔王 😈', note: '把最容易脸盲的 19 个片假名集中打服', script: 'katakana', scopeType: 'twins', rows: [], target: 40, wordTarget: 8, done: false, progress: 0 },
+        { day: 6, title: '片假名 46 字全混测速', note: '全部清音随机混考，目标是慢慢逼近 1 秒内秒认', script: 'katakana', scopeType: 'seion', rows: [], target: 50, wordTarget: 10, done: false, progress: 0 },
+        { day: 7, title: '周日轻松验收：浊拗 + 漫画外来语', note: '熟悉 ファ/ティ/ヴィ 等漫画常见组合，顺手翻几页实体漫画！', script: 'katakana', scopeType: 'ext', rows: [], target: 40, wordTarget: 12, done: false, progress: 0 }
+      ];
+    }
+
+    function makeWeek2Plan() {
+      return [
+        { day: 1, title: '片假名清音提速热身', note: '不看字源直接冲速度，把卡顿字揪出来', script: 'katakana', scopeType: 'seion', rows: [], target: 45, wordTarget: 8, done: false, progress: 0 },
+        { day: 2, title: '浊音 + 半浊音 + 拗音巩固', note: '漫画拟声词和台词里超高频的组合', script: 'katakana', scopeType: 'ext', rows: [], target: 40, wordTarget: 8, done: false, progress: 0 },
+        { day: 3, title: '平片假名混合防串线', note: '真实漫画里平片混排，提前练大脑无缝切换', script: 'mixed', scopeType: 'seion', rows: [], target: 50, wordTarget: 10, done: false, progress: 0 },
+        { day: 4, title: '易混魔王二轮提速 😈', note: '看一眼就分清 シ/ツ 和 ソ/ン', script: 'katakana', scopeType: 'twins', rows: [], target: 45, wordTarget: 8, done: false, progress: 0 },
+        { day: 5, title: '错题 & 卡顿字专项清剿', note: '只刷系统帮你挑出来的薄弱假名（若无错题可改全清音）', script: 'mixed', scopeType: 'weak', rows: [], target: 35, wordTarget: 10, done: false, progress: 0 },
+        { day: 6, title: '平片全套大杂烩冲刺', note: '清音 + 浊音 + 拗音 + 外来语全范围实战', script: 'mixed', scopeType: 'all', rows: [], target: 50, wordTarget: 12, done: false, progress: 0 },
+        { day: 7, title: '两周结业验收 🎉', note: '打完这 60 题，直接拿起《指尖相触》或《多闻君》开读！', script: 'mixed', scopeType: 'all', rows: [], target: 60, wordTarget: 15, done: false, progress: 0 }
+      ];
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        stats: {}, // key: `${script}:${id}` => { attempts, correct, totalMs, streak, lastWrong }
+        daily: { date: todayStr(), count: 0 },
+        prefs: { serif: false, autoAudio: true, sfx: true },
+        plan: makeWeek1Plan(),
+        updatedAt: 0
+      };
+    }
+
+    let store = loadStore();
+    if (!store.daily || store.daily.date !== todayStr()) {
+      store.daily = { date: todayStr(), count: 0 };
+    }
+    if (!Array.isArray(store.plan) || store.plan.length !== 7) {
+      store.plan = makeWeek1Plan();
+    }
+    if (typeof store.updatedAt !== 'number') {
+      store.updatedAt = 0;
+    }
+
+    function saveStore(skipCloud) {
+      if (!skipCloud) {
+        store.updatedAt = Date.now();
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      if (!skipCloud) {
+        scheduleCloudPush();
+      }
+    }
+
+    // ===================== 3B. GITHUB GIST AUTO CLOUD SYNC =====================
+    const SYNC_CFG_KEY = 'kana_trainer_gh_sync_v1';
+    const SYNC_FILENAME = 'kana-trainer-sync.json';
+    let syncPushTimer = null;
+    let isSyncing = false;
+
+    function loadSyncCfg() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { token: '', gistId: '', lastSyncAt: 0 };
+    }
+
+    let syncCfg = loadSyncCfg();
+
+    function saveSyncCfg() {
+      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+    }
+
+    function updateSyncPill(state, text) {
+      const btn = document.getElementById('btnCloudSync');
+      if (!btn) return;
+      btn.classList.remove('sync-ok', 'sync-warn');
+      if (state === 'ok') btn.classList.add('sync-ok');
+      else if (state === 'warn') btn.classList.add('sync-warn');
+      btn.textContent = text;
+    }
+
+    function setSyncModalMsg(type, msg) {
+      const el = document.getElementById('syncStatusMsg');
+      if (!el) return;
+      if (!msg) {
+        el.className = 'sync-status-msg';
+        el.textContent = '';
+        return;
+      }
+      el.className = `sync-status-msg show ${type}`;
+      el.textContent = msg;
+    }
+
+    function refreshSyncModalUI() {
+      const hasToken = !!syncCfg.token;
+      document.getElementById('inputGhToken').value = syncCfg.token || '';
+      document.getElementById('inputGhGistId').value = syncCfg.gistId || '';
+      document.getElementById('btnManualSync').style.display = hasToken ? 'inline-flex' : 'none';
+      document.getElementById('btnDisconnectSync').style.display = hasToken ? 'inline-flex' : 'none';
+      if (!hasToken) {
+        updateSyncPill('', '☁️ 云同步：未开启');
+      } else if (syncCfg.lastSyncAt) {
+        const d = new Date(syncCfg.lastSyncAt);
+        const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        updateSyncPill('ok', `☁️ 已同步 ${hm}`);
+      } else {
+        updateSyncPill('ok', '☁️ 云同步已开启');
+      }
+    }
+
+    function isLocalFresh(s) {
+      const hasStats = s && s.stats && Object.keys(s.stats).length > 0;
+      const hasPlanProgress = Array.isArray(s && s.plan) && s.plan.some(d => d.done || (d.progress || 0) > 0);
+      return !hasStats && !hasPlanProgress;
+    }
+
+    function mergeStoreData(local, remote) {
+      if (!remote || typeof remote !== 'object') return local;
+      if (isLocalFresh(local)) {
+        return {
+          stats: remote.stats || {},
+          daily: remote.daily && remote.daily.date === todayStr() ? remote.daily : { date: todayStr(), count: 0 },
+          prefs: Object.assign({ serif: false, autoAudio: true, sfx: true }, remote.prefs || {}),
+          plan: Array.isArray(remote.plan) && remote.plan.length === 7 ? remote.plan : makeWeek1Plan(),
+          updatedAt: remote.updatedAt || Date.now()
+        };
+      }
+
+      const mergedStats = Object.assign({}, remote.stats || {});
+      for (const [k, ls] of Object.entries(local.stats || {})) {
+        const rs = mergedStats[k];
+        if (!rs || (ls.attempts || 0) > (rs.attempts || 0) || ((ls.attempts || 0) === (rs.attempts || 0) && (local.updatedAt || 0) >= (remote.updatedAt || 0))) {
+          mergedStats[k] = ls;
+        }
+      }
+
+      const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
+      const tStr = todayStr();
+      const lCnt = local.daily && local.daily.date === tStr ? (local.daily.count || 0) : 0;
+      const rCnt = remote.daily && remote.daily.date === tStr ? (remote.daily.count || 0) : 0;
+
+      const remotePlanValid = Array.isArray(remote.plan) && remote.plan.length === 7;
+      const localPlanValid = Array.isArray(local.plan) && local.plan.length === 7;
+      let mergedPlan = localPlanValid ? local.plan : makeWeek1Plan();
+      if (!localNewer && remotePlanValid) mergedPlan = remote.plan;
+
+      return {
+        stats: mergedStats,
+        daily: { date: tStr, count: Math.max(lCnt, rCnt) },
+        prefs: localNewer ? (local.prefs || remote.prefs) : (remote.prefs || local.prefs),
+        plan: mergedPlan,
+        updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0, Date.now())
+      };
+    }
+
+    async function ghApi(path, method, body) {
+      const res = await fetch(`https://api.github.com${path}`, {
+        method: method || 'GET',
+        headers: {
+          'Authorization': `token ${syncCfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const j = await res.json();
+          if (j && j.message) msg = j.message;
+        } catch (e) {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    async function findOrCreateGist() {
+      if (syncCfg.gistId) {
+        try {
+          const existing = await ghApi(`/gists/${syncCfg.gistId}`, 'GET');
+          return { gist: existing, created: false };
+        } catch (e) {
+          syncCfg.gistId = '';
+        }
+      }
+
+      // Auto-discover existing sync gist in user's account
+      const list = await ghApi('/gists?per_page=100', 'GET');
+      const found = Array.isArray(list) ? list.find(g => g.files && g.files[SYNC_FILENAME]) : null;
+      if (found) {
+        syncCfg.gistId = found.id;
+        saveSyncCfg();
+        const full = await ghApi(`/gists/${found.id}`, 'GET');
+        return { gist: full, created: false };
+      }
+
+      // Create brand-new private gist
+      const created = await ghApi('/gists', 'POST', {
+        description: '五十音速认练习册 · 自动云存档 (请勿删除)',
+        public: false,
+        files: {
+          [SYNC_FILENAME]: { content: JSON.stringify(store, null, 2) }
+        }
+      });
+      syncCfg.gistId = created.id;
+      saveSyncCfg();
+      return { gist: created, created: true };
+    }
+
+    async function syncWithGitHub(showFeedbackInModal) {
+      if (!syncCfg.token || isSyncing) return;
+      isSyncing = true;
+      updateSyncPill('', '☁️ 同步中...');
+      if (showFeedbackInModal) setSyncModalMsg('info', '正在连接 GitHub 云端存档...');
+
+      try {
+        const { gist, created } = await findOrCreateGist();
+        if (!created && gist && gist.files && gist.files[SYNC_FILENAME]) {
+          let contentStr = gist.files[SYNC_FILENAME].content;
+          if (gist.files[SYNC_FILENAME].truncated && gist.files[SYNC_FILENAME].raw_url) {
+            const rawRes = await fetch(gist.files[SYNC_FILENAME].raw_url);
+            contentStr = await rawRes.text();
+          }
+          let remote = null;
+          try { remote = JSON.parse(contentStr); } catch (e) {}
+          if (remote) {
+            store = mergeStoreData(store, remote);
+            saveStore(true);
+            applyPrefs();
+            renderStats();
+            renderPlan();
+            renderChart();
+          }
+          // Push merged data back up so cloud is strictly latest
+          await ghApi(`/gists/${syncCfg.gistId}`, 'PATCH', {
+            files: {
+              [SYNC_FILENAME]: { content: JSON.stringify(store, null, 2) }
+            }
+          });
+        }
+
+        syncCfg.lastSyncAt = Date.now();
+        saveSyncCfg();
+        refreshSyncModalUI();
+        if (showFeedbackInModal) {
+          setSyncModalMsg('ok', created
+            ? '✅ 已自动创建私有云存档并上传当前进度！换其他电脑或 iPad 粘贴同一个 Token 即可自动同步。'
+            : '✅ 双向云同步成功！本地进度与云端存档已合并为最新。');
+        }
+      } catch (err) {
+        updateSyncPill('warn', '⚠️ 同步失败');
+        if (showFeedbackInModal) {
+          setSyncModalMsg('err', `同步失败：${err.message}（请检查 Token 是否勾选了 gist 权限，以及当前网络能否访问 GitHub）`);
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushCloudNow() {
+      if (!syncCfg.token || !syncCfg.gistId || isSyncing) return;
+      isSyncing = true;
+      updateSyncPill('', '☁️ 保存中...');
+      try {
+        await ghApi(`/gists/${syncCfg.gistId}`, 'PATCH', {
+          files: {
+            [SYNC_FILENAME]: { content: JSON.stringify(store, null, 2) }
+          }
+        });
+        syncCfg.lastSyncAt = Date.now();
+        saveSyncCfg();
+        refreshSyncModalUI();
+      } catch (e) {
+        updateSyncPill('warn', '⚠️ 同步失败');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!syncCfg.token) return;
+      if (syncPushTimer) clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => {
+        if (syncCfg.gistId) pushCloudNow();
+        else syncWithGitHub(false);
+      }, 2200);
+    }
+
+    const appState = {
+      tab: 'plan',
+      mode: 'typing', // typing | choice
+      preset: 'kata-seion',
+      script: 'katakana', // katakana | hiragana | mixed
+      cats: new Set(['seion']),
+      selectedRows: new Set(SEION_ROWS.map(r => r.id)),
+      weakOnly: false,
+      twinsOnly: false,
+
+      currentItem: null, // { data, script: 'k'|'h', key, char }
+      startTime: 0,
+      locked: false,
+      sessionStreak: 0,
+      choiceOptions: [],
+
+      // Mission / Weekly plan state
+      activeMissionIdx: null, // 0..6 or null
+      missionCompleted: false,
+      missionStats: { attempts: 0, correct: 0, totalMs: 0 },
+      editingDayIdx: null,
+
+      // Word mode state
+      wordCat: 'all',
+      wordQueue: [],
+      currentWord: null,
+      wordRevealed: false,
+
+      // Chart view state
+      chartView: 'both', // both | k | h
+      showHeatmap: true,
+      showOrigin: true,
+      selectedOriginId: 'a'
+    };
+
+    // ===================== 4. AUDIO (SPEECH + WEB AUDIO SFX) =====================
+    let jpVoice = null;
+    function initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      jpVoice =
+        voices.find(v => v.lang === 'ja-JP' && /Nanami|Haruka|Ayumi|Google/i.test(v.name)) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      initVoices();
+      window.speechSynthesis.onvoiceschanged = initVoices;
+    }
+
+    function speakJP(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ja-JP';
+        u.rate = 0.92;
+        if (jpVoice) u.voice = jpVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function playSfx(type) {
+      if (!store.prefs.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+      } catch (e) {}
+    }
+
+    // ===================== 5. POOL & ADAPTIVE PICKER =====================
+    function getStat(key) {
+      return store.stats[key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false };
+    }
+
+    function isWeakItem(key) {
+      const s = getStat(key);
+      if (s.attempts === 0) return false;
+      const acc = s.correct / s.attempts;
+      const avgMs = s.correct > 0 ? s.totalMs / s.correct : 3000;
+      return s.lastWrong || acc < 0.82 || avgMs > 1700;
+    }
+
+    function buildPool() {
+      let items = [];
+      for (const d of KANA_DATA) {
+        if (appState.twinsOnly) {
+          if (!TWIN_IDS.includes(d.id)) continue;
+        } else if (!appState.weakOnly) {
+          if (!appState.cats.has(d.cat)) continue;
+          if (d.cat === 'seion' && !appState.selectedRows.has(d.row)) continue;
+        }
+
+        const scripts = [];
+        if (appState.twinsOnly) {
+          scripts.push('k');
+        } else if (d.cat === 'ext') {
+          scripts.push('k');
+        } else if (appState.script === 'katakana') {
+          scripts.push('k');
+        } else if (appState.script === 'hiragana') {
+          scripts.push('h');
+        } else {
+          scripts.push('k', 'h');
+        }
+
+        for (const sc of scripts) {
+          const ch = sc === 'k' ? d.k : d.h;
+          if (!ch) continue;
+          const key = `${sc}:${d.id}`;
+          if (appState.weakOnly && !isWeakItem(key)) continue;
+          items.push({ data: d, script: sc, key, char: ch });
+        }
+      }
+      return items;
+    }
+
+    function pickNextItem() {
+      const pool = buildPool();
+      document.getElementById('poolCountBadge').textContent = `当前题库：${pool.length} 题`;
+
+      if (pool.length === 0) {
+        appState.currentItem = null;
+        renderEmptyStage();
+        return;
+      }
+
+      const candidates = pool.length > 1 && appState.currentItem
+        ? pool.filter(it => it.key !== appState.currentItem.key)
+        : pool;
+
+      // Adaptive weighting
+      let totalWeight = 0;
+      const weights = candidates.map(it => {
+        const s = getStat(it.key);
+        let w = 3;
+        if (s.attempts === 0) {
+          w = 4;
+        } else {
+          const acc = s.correct / s.attempts;
+          const avgMs = s.correct > 0 ? s.totalMs / s.correct : 2500;
+          if (s.lastWrong) w = 9;
+          else if (acc < 0.75) w = 7;
+          else if (avgMs > 1600) w = 5;
+          else if (avgMs <= 1050 && acc >= 0.9) w = 1;
+          else w = 2.5;
+        }
+        totalWeight += w;
+        return w;
+      });
+
+      let r = Math.random() * totalWeight;
+      let picked = candidates[0];
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          picked = candidates[i];
+          break;
+        }
+      }
+
+      appState.currentItem = picked;
+      appState.locked = false;
+      appState.startTime = performance.now();
+      renderStage();
+    }
+
+    // ===================== 6. RENDER PRACTICE STAGE =====================
+    function catLabel(cat) {
+      return { seion: '清音', dakuon: '浊/半浊音', youon: '拗音', ext: '外来语组合' }[cat] || '';
+    }
+
+    function renderEmptyStage() {
+      const charEl = document.getElementById('kanaChar');
+      charEl.textContent = '🎉';
+      document.getElementById('kanaTag').textContent = appState.weakOnly ? '暂无错题/卡顿字' : '请至少选择一个练习范围';
+      document.getElementById('speedIndicator').textContent = appState.weakOnly
+        ? '太棒了！目前没有需要复习的错题，可以切换其他方案继续练习。'
+        : '请在上方勾选至少一个假名范围或清音行。';
+      document.getElementById('typingArea').style.display = 'none';
+      document.getElementById('choiceGrid').style.display = 'none';
+      document.getElementById('feedbackBox').classList.remove('show');
+      document.getElementById('btnNext').style.display = 'none';
+    }
+
+    function renderStage() {
+      const it = appState.currentItem;
+      if (!it) return;
+
+      const scriptName = it.script === 'k' ? '片假名' : '平假名';
+      document.getElementById('kanaTag').textContent = `${scriptName} · ${catLabel(it.data.cat)}`;
+
+      const charEl = document.getElementById('kanaChar');
+      charEl.className = 'kana-char';
+      charEl.textContent = it.char;
+
+      document.getElementById('speedIndicator').textContent = '';
+      document.getElementById('speedIndicator').className = 'speed-indicator';
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      document.getElementById('btnNext').style.display = 'none';
+      document.getElementById('btnReveal').style.display = 'inline-flex';
+
+      if (appState.mode === 'typing') {
+        document.getElementById('typingArea').style.display = 'block';
+        document.getElementById('choiceGrid').style.display = 'none';
+        const inp = document.getElementById('romajiInput');
+        inp.value = '';
+        inp.className = 'romaji-input';
+        inp.disabled = false;
+        setTimeout(() => inp.focus(), 10);
+      } else {
+        document.getElementById('typingArea').style.display = 'none';
+        document.getElementById('choiceGrid').style.display = 'grid';
+        renderChoices(it);
+      }
+    }
+
+    function renderChoices(target) {
+      const grid = document.getElementById('choiceGrid');
+      const distractors = new Set();
+
+      // Prefer look-alike twin readings first!
+      const twinGroup = TWINS_GROUPS.find(g => g.ids.includes(target.data.id));
+      if (twinGroup) {
+        twinGroup.ids.forEach(id => {
+          if (id !== target.data.id && KANA_MAP[id]) distractors.add(KANA_MAP[id]);
+        });
+      }
+
+      // Fill remaining from same category
+      const sameCat = KANA_DATA.filter(d => d.cat === target.data.cat && d.r !== target.data.r);
+      while (distractors.size < 3 && sameCat.length > 0) {
+        const cand = sameCat[Math.floor(Math.random() * sameCat.length)];
+        if (![...distractors].some(x => x.r === cand.r)) distractors.add(cand);
+      }
+
+      const opts = [target.data, ...[...distractors].slice(0, 3)];
+      // Shuffle
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      appState.choiceOptions = opts;
+
+      grid.innerHTML = '';
+      opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-key">${idx + 1}</span><span>${opt.r}</span>`;
+        btn.addEventListener('click', () => handleChoice(opt, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function recordAnswer(isCorrect, elapsedMs) {
+      const it = appState.currentItem;
+      if (!it) return;
+
+      const s = store.stats[it.key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false };
+      s.attempts += 1;
+      if (isCorrect) {
+        s.correct += 1;
+        s.totalMs += Math.min(elapsedMs, 8000);
+        s.lastWrong = false;
+        appState.sessionStreak += 1;
+      } else {
+        s.lastWrong = true;
+        appState.sessionStreak = 0;
+      }
+      store.stats[it.key] = s;
+      store.daily.count += 1;
+
+      if (appState.activeMissionIdx !== null && !appState.missionCompleted) {
+        const day = store.plan[appState.activeMissionIdx];
+        appState.missionStats.attempts += 1;
+        if (isCorrect) {
+          appState.missionStats.correct += 1;
+          appState.missionStats.totalMs += Math.min(elapsedMs, 8000);
+          day.progress = (day.progress || 0) + 1;
+          if (day.progress >= day.target) {
+            day.done = true;
+          }
+        }
+        updateMissionBanner();
+        renderPlan();
+      }
+
+      saveStore();
+      renderStats();
+    }
+
+    function showFeedback(it, isMistake, userTyped) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = `feedback-box show ${isMistake ? 'err' : 'info'}`;
+
+      const counterpart = it.script === 'k'
+        ? (it.data.h ? `对应平假名：${it.data.h}` : '外来语专用片假名')
+        : `对应片假名：${it.data.k}`;
+
+      const prefix = isMistake
+        ? (userTyped ? `你输入了 "${userTyped}"，正确读音：` : '正确读音：')
+        : '答案参考：';
+
+      document.getElementById('feedbackAnswer').innerHTML =
+        `${prefix} <span style="color:var(--primary);font-size:20px;">${it.data.r}</span> <span class="feedback-pair">${counterpart}</span>`;
+
+      const tipEl = document.getElementById('feedbackTip');
+      const tips = [];
+      const orig = KANA_ORIGIN[it.data.id];
+      if (orig) {
+        if (it.script === 'k') {
+          tips.push(`🀄 <b>汉字原型：</b>「<b>${orig.kk}</b>」→ ${it.data.k}（${orig.kNote}）`);
+        } else {
+          tips.push(`🀄 <b>汉字原型：</b>「<b>${orig.hk}</b>」→ ${it.data.h}（${orig.hNote}）`);
+        }
+      }
+      if (it.script === 'k' && TWIN_TIP_BY_ID[it.data.id]) {
+        tips.push(`💡 <b>易混辨认技巧：</b>${TWIN_TIP_BY_ID[it.data.id]}`);
+      }
+      if (tips.length > 0) {
+        tipEl.style.display = 'block';
+        tipEl.innerHTML = tips.join('<br/>');
+      } else {
+        tipEl.style.display = 'none';
+      }
+
+      document.getElementById('btnReveal').style.display = 'none';
+      document.getElementById('btnNext').style.display = 'inline-flex';
+    }
+
+    function onCorrect(elapsedMs) {
+      appState.locked = true;
+      const it = appState.currentItem;
+      recordAnswer(true, elapsedMs);
+      playSfx('ok');
+      if (store.prefs.autoAudio) speakJP(it.char);
+
+      const charEl = document.getElementById('kanaChar');
+      charEl.classList.add('flash-ok');
+
+      const sec = (elapsedMs / 1000).toFixed(2);
+      const sp = document.getElementById('speedIndicator');
+      if (elapsedMs <= 1050) {
+        sp.className = 'speed-indicator speed-fast';
+        sp.textContent = `⚡ 秒认！${sec}s`;
+      } else if (elapsedMs <= 1800) {
+        sp.className = 'speed-indicator speed-mid';
+        sp.textContent = `✓ 正确 · ${sec}s`;
+      } else {
+        sp.className = 'speed-indicator speed-slow';
+        sp.textContent = `✓ 正确（稍慢 ${sec}s，后续会自动多练）`;
+      }
+
+      setTimeout(() => {
+        if (appState.currentItem && appState.currentItem.key === it.key) {
+          if (appState.activeMissionIdx !== null) {
+            const day = store.plan[appState.activeMissionIdx];
+            if (day && day.progress >= day.target) {
+              showMissionComplete();
+              return;
+            }
+          }
+          pickNextItem();
+        }
+      }, 420);
+    }
+
+    function onWrong(userTyped) {
+      appState.locked = true;
+      const it = appState.currentItem;
+      recordAnswer(false, 0);
+      playSfx('err');
+      if (store.prefs.autoAudio) speakJP(it.char);
+
+      document.getElementById('kanaChar').classList.add('flash-err');
+      showFeedback(it, true, userTyped);
+    }
+
+    function handleChoice(opt, btnEl) {
+      if (appState.locked || !appState.currentItem) return;
+      const it = appState.currentItem;
+      const elapsed = performance.now() - appState.startTime;
+      const allBtns = document.querySelectorAll('#choiceGrid .choice-btn');
+      allBtns.forEach(b => (b.disabled = true));
+
+      if (opt.r === it.data.r) {
+        btnEl.classList.add('correct');
+        onCorrect(elapsed);
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns.forEach((b, i) => {
+          if (appState.choiceOptions[i] && appState.choiceOptions[i].r === it.data.r) {
+            b.classList.add('correct');
+          }
+        });
+        onWrong(opt.r);
+      }
+    }
+
+    function handleTypingInput(e) {
+      if (appState.locked || !appState.currentItem) return;
+      if (e && e.isComposing) return;
+      const inp = document.getElementById('romajiInput');
+      const val = inp.value.trim().toLowerCase();
+      if (!val) return;
+
+      const it = appState.currentItem;
+      const accepts = it.data.accept;
+
+      if (accepts.includes(val)) {
+        inp.classList.add('is-ok');
+        inp.disabled = true;
+        onCorrect(performance.now() - appState.startTime);
+      }
+    }
+
+    // ===================== 7. MANGA WORDS MODE =====================
+    function buildWordQueue() {
+      const list = appState.wordCat === 'all'
+        ? [...MANGA_WORDS]
+        : MANGA_WORDS.filter(w => w.cat === appState.wordCat);
+      // Shuffle
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      appState.wordQueue = list;
+      document.getElementById('wordProgressBadge').textContent = `当前词库：${list.length} 词`;
+      nextWord();
+    }
+
+    function wordCatName(c) {
+      return { shoujo: '💖 少女漫 & 追星', sfx: '💥 漫画拟声词', daily: '☕ 日常外来语', fantasy: '👑 恶役千金 & 西幻' }[c] || '';
+    }
+
+    function nextWord() {
+      if (appState.wordQueue.length === 0) {
+        buildWordQueue();
+        return;
+      }
+      appState.currentWord = appState.wordQueue.shift();
+      appState.wordRevealed = false;
+      renderWordCard();
+    }
+
+    function renderWordCard() {
+      const w = appState.currentWord;
+      if (!w) return;
+      document.getElementById('wordTag').textContent = wordCatName(w.cat);
+      document.getElementById('wordJp').textContent = w.jp;
+      document.getElementById('wordReveal').innerHTML =
+        `<span class="word-placeholder">先试着自己读出声，再按 <b>空格</b> 或点击下方核对读音与意思</span>`;
+      document.getElementById('wordActionsBefore').style.display = 'flex';
+      document.getElementById('wordActionsAfter').style.display = 'none';
+    }
+
+    function revealWord() {
+      if (!appState.currentWord || appState.wordRevealed) return;
+      appState.wordRevealed = true;
+      const w = appState.currentWord;
+      document.getElementById('wordReveal').innerHTML = `
+        <div class="word-romaji">${w.r}</div>
+        <div class="word-meaning">${w.cn}</div>
+        <div class="word-note">💡 ${w.note}</div>
+      `;
+      document.getElementById('wordActionsBefore').style.display = 'none';
+      document.getElementById('wordActionsAfter').style.display = 'flex';
+      if (store.prefs.autoAudio) speakJP(w.jp);
+    }
+
+    function gradeWord(known) {
+      const w = appState.currentWord;
+      if (!w) return;
+      store.daily.count += 1;
+      saveStore();
+      renderStats();
+      if (known) {
+        playSfx('ok');
+        // Put at end so they can keep looping
+        appState.wordQueue.push(w);
+      } else {
+        // Re-insert 3 cards later for immediate spaced repetition
+        const pos = Math.min(3, appState.wordQueue.length);
+        appState.wordQueue.splice(pos, 0, w);
+      }
+      nextWord();
+    }
+
+    // ===================== 8. REFERENCE CHART & TWINS =====================
+    function renderTwins() {
+      const grid = document.getElementById('twinsGrid');
+      grid.innerHTML = '';
+      TWINS_GROUPS.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'twin-card';
+        const pills = g.ids.map(id => {
+          const d = KANA_MAP[id];
+          return `<span class="twin-pill" data-speak="${d.k}">${d.k}<small>${d.r}</small></span>`;
+        }).join('');
+        card.innerHTML = `<div class="twin-chars">${pills}</div><div class="twin-tip">${g.tip}</div>`;
+        grid.appendChild(card);
+      });
+      grid.querySelectorAll('.twin-pill').forEach(el => {
+        el.addEventListener('click', () => speakJP(el.dataset.speak));
+      });
+    }
+
+    function getMasteryClass(key) {
+      const s = getStat(key);
+      if (s.attempts === 0) return '';
+      const acc = s.correct / s.attempts;
+      const avgMs = s.correct > 0 ? s.totalMs / s.correct : 3000;
+      if (s.lastWrong || acc < 0.78) return 'lvl-weak';
+      if (avgMs <= 1150) return 'lvl-fast';
+      return 'lvl-mid';
+    }
+
+    const EXT_EXAMPLES = {
+      fa: 'ファンサ', fi: 'フィギュア', fe: 'カフェ', fo: 'フォーク',
+      ti: 'パーティー', di_ext: 'ディナー', dyu: 'デュエット',
+      che: 'チェック', she: 'シェア', je: 'ジェラシー',
+      wi: 'ウィンク', we: 'ウェディング', wo_ext: 'ウォーター',
+      va: 'ヴァイオリン', vi: 'ヴィラン', vu: 'ヴ', ve: 'ヴェール', vo: 'ヴォイス'
+    };
+
+    let rowSpeakTimer = null;
+    function stopRowSpeak() {
+      if (rowSpeakTimer) {
+        clearTimeout(rowSpeakTimer);
+        rowSpeakTimer = null;
+      }
+      document.querySelectorAll('.kana-cell.speaking').forEach(el => el.classList.remove('speaking'));
+    }
+
+    function renderOriginInspector(id) {
+      const box = document.getElementById('originInspector');
+      if (!box) return;
+      const d = KANA_MAP[id];
+      const orig = KANA_ORIGIN[id];
+      if (!d || !orig) {
+        box.innerHTML = `
+          <div class="origin-inspector-head" style="margin-bottom:0;">
+            <div class="origin-title">🀄 点击下方任意清音假名，查看它的汉字原型与演变记忆法</div>
+          </div>
+        `;
+        return;
+      }
+      appState.selectedOriginId = id;
+      const twinTip = TWIN_TIP_BY_ID[id];
+      box.innerHTML = `
+        <div class="origin-inspector-head">
+          <div class="origin-title">
+            <span>🀄 字源演变解析</span>
+            <span class="origin-romaji-pill">${d.r}</span>
+          </div>
+          <button class="mini-btn" id="btnOriginSpeak">🔊 再听一遍</button>
+        </div>
+        <div class="origin-grid">
+          <div class="origin-box">
+            <div class="origin-flow">
+              <span class="origin-kanji">${orig.hk}</span>
+              <span class="origin-arrow">→</span>
+              <span class="origin-kana">${d.h}</span>
+            </div>
+            <div class="origin-desc">
+              <small>平假名（汉字草书）</small>
+              ${orig.hNote}
+            </div>
+          </div>
+          <div class="origin-box">
+            <div class="origin-flow">
+              <span class="origin-kanji">${orig.kk}</span>
+              <span class="origin-arrow">→</span>
+              <span class="origin-kana is-k">${d.k}</span>
+            </div>
+            <div class="origin-desc">
+              <small>片假名（汉字偏旁/部件）</small>
+              ${orig.kNote}
+            </div>
+          </div>
+        </div>
+        ${twinTip
+          ? `<div class="origin-extra-tip"><span>😈 <b>易混提醒：</b>${twinTip}</span></div>`
+          : `<div class="origin-extra-tip is-calm"><span>✨ 这个假名辨识度高，不易混淆 · 点击下方任意假名切换字源，点行末「练」可单行特训</span></div>`
+        }
+      `;
+      const spBtn = document.getElementById('btnOriginSpeak');
+      if (spBtn) spBtn.addEventListener('click', () => speakJP(d.k || d.h));
+    }
+
+    function speakRowIds(ids) {
+      stopRowSpeak();
+      const validIds = ids.filter(Boolean);
+      let idx = 0;
+      function step() {
+        document.querySelectorAll('.kana-cell.speaking').forEach(el => el.classList.remove('speaking'));
+        if (idx >= validIds.length) return;
+        const id = validIds[idx];
+        const d = KANA_MAP[id];
+        const cell = document.querySelector(`.kana-cell[data-id="${id}"]`);
+        if (cell) cell.classList.add('speaking');
+        if (KANA_ORIGIN[id]) renderOriginInspector(id);
+        if (d) speakJP(d.k || d.h);
+        idx += 1;
+        rowSpeakTimer = setTimeout(step, 760);
+      }
+      step();
+    }
+
+    function trainSingleRow(rowId) {
+      exitMission();
+      appState.preset = '';
+      appState.twinsOnly = false;
+      appState.weakOnly = false;
+      appState.cats = new Set(['seion']);
+      appState.selectedRows = new Set([rowId]);
+      if (appState.chartView === 'h') appState.script = 'hiragana';
+      else if (appState.chartView === 'k') appState.script = 'katakana';
+      syncConfigChips();
+      document.querySelector('.tab-btn[data-tab="practice"]').click();
+      pickNextItem();
+    }
+
+    function makeCell(d) {
+      if (!d) return `<div class="kana-cell empty"></div>`;
+      const view = appState.chartView;
+      const statScript = (view === 'h' && d.h) ? 'h' : 'k';
+      const key = `${statScript}:${d.id}`;
+      const s = getStat(key);
+      const cls = appState.showHeatmap ? getMasteryClass(key) : '';
+      const speedTxt = (appState.showHeatmap && s.correct > 0) ? `${(s.totalMs / s.correct / 1000).toFixed(1)}s` : '';
+      const speakChar = d.k || d.h;
+      const exWord = EXT_EXAMPLES[d.id] || '';
+      const orig = KANA_ORIGIN[d.id];
+
+      let originHtml = '';
+      if (appState.showOrigin && orig) {
+        if (view === 'k') {
+          originHtml = `<div class="cell-origin">源 <span class="orig-k">${orig.kk}</span></div>`;
+        } else if (view === 'h') {
+          originHtml = `<div class="cell-origin">源 ${orig.hk}</div>`;
+        } else if (orig.hk === orig.kk) {
+          originHtml = `<div class="cell-origin">源 ${orig.hk}</div>`;
+        } else {
+          originHtml = `<div class="cell-origin">${orig.hk} / <span class="orig-k">${orig.kk}</span></div>`;
+        }
+      }
+
+      let glyphHtml = '';
+      if (d.cat === 'ext') {
+        glyphHtml = `<div class="cell-main" style="color:var(--primary);">${d.k}</div>`;
+      } else if (view === 'both') {
+        glyphHtml = `<div class="cell-pair"><span class="cell-h">${d.h}</span><span class="cell-k">${d.k}</span></div>`;
+      } else if (view === 'k') {
+        glyphHtml = `<div><span class="cell-main" style="color:var(--primary);">${d.k}</span><span class="cell-sub">${d.h}</span></div>`;
+      } else {
+        glyphHtml = `<div><span class="cell-main">${d.h}</span><span class="cell-sub">${d.k}</span></div>`;
+      }
+
+      return `
+        <div class="kana-cell ${cls}" data-id="${d.id}" data-speak="${speakChar}" title="点击朗读并查看字源">
+          ${glyphHtml}
+          <div class="cell-romaji">${d.r}</div>
+          ${originHtml}
+          ${exWord ? `<div class="cell-ex">${exWord}</div>` : ''}
+          ${speedTxt ? `<div class="cell-speed">${speedTxt}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderRowTable(rows, colHeaders, isThreeCol) {
+      const colHeadHtml = `
+        <div class="gojuon-row ${isThreeCol ? 'cols-3' : ''}">
+          <div class="gojuon-colhead">行 \\ 段</div>
+          ${colHeaders.map(h => `<div class="gojuon-colhead">${h}</div>`).join('')}
+          <div class="gojuon-colhead">复习</div>
+        </div>
+      `;
+
+      const bodyHtml = rows.map(row => {
+        const idsAttr = row.ids.filter(Boolean).join(',');
+        return `
+          <div class="gojuon-row ${isThreeCol ? 'cols-3' : ''}">
+            <div class="gojuon-rowhead">
+              <span>${row.label}</span>
+              ${row.sub ? `<small>${row.sub}</small>` : ''}
+            </div>
+            ${row.ids.map(id => makeCell(id ? KANA_MAP[id] : null)).join('')}
+            <div class="gojuon-row-actions">
+              <button class="mini-btn" data-speak-row="${idsAttr}" title="依次朗读这一行">🔊</button>
+              ${row.trainRow ? `<button class="mini-btn" data-train-row="${row.trainRow}" title="专门练习这一行">练</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="gojuon-table">${colHeadHtml}${bodyHtml}</div>`;
+    }
+
+    function renderChart() {
+      stopRowSpeak();
+      const wrap = document.getElementById('chartContainer');
+
+      const seionRows = [
+        { label: 'あ・ア行', sub: 'a', ids: ['a','i','u','e','o'], trainRow: 'a' },
+        { label: 'か・カ行', sub: 'k', ids: ['ka','ki','ku','ke','ko'], trainRow: 'ka' },
+        { label: 'さ・サ行', sub: 's', ids: ['sa','shi','su','se','so'], trainRow: 'sa' },
+        { label: 'た・タ行', sub: 't', ids: ['ta','chi','tsu','te','to'], trainRow: 'ta' },
+        { label: 'な・ナ行', sub: 'n', ids: ['na','ni','nu','ne','no'], trainRow: 'na' },
+        { label: 'は・ハ行', sub: 'h', ids: ['ha','hi','fu','he','ho'], trainRow: 'ha' },
+        { label: 'ま・マ行', sub: 'm', ids: ['ma','mi','mu','me','mo'], trainRow: 'ma' },
+        { label: 'や・ヤ行', sub: 'y', ids: ['ya',null,'yu',null,'yo'], trainRow: 'ya' },
+        { label: 'ら・ラ行', sub: 'r', ids: ['ra','ri','ru','re','ro'], trainRow: 'ra' },
+        { label: 'わ・ワ行', sub: 'w', ids: ['wa',null,null,null,'wo'], trainRow: 'wa' },
+        { label: '拨音', sub: 'n', ids: ['n',null,null,null,null], trainRow: 'wa' }
+      ];
+
+      const dakuonRows = [
+        { label: 'が・ガ行', sub: 'g', ids: ['ga','gi','gu','ge','go'] },
+        { label: 'ざ・ザ行', sub: 'z', ids: ['za','ji','zu','ze','zo'] },
+        { label: 'だ・ダ行', sub: 'd', ids: ['da','di','du','de','do'] },
+        { label: 'ば・バ行', sub: 'b', ids: ['ba','bi','bu','be','bo'] },
+        { label: 'ぱ・パ行', sub: 'p', ids: ['pa','pi','pu','pe','po'] }
+      ];
+
+      const youonRows = [
+        { label: 'きゃ・キャ', ids: ['kya','kyu','kyo'] },
+        { label: 'しゃ・シャ', ids: ['sha','shu','sho'] },
+        { label: 'ちゃ・チャ', ids: ['cha','chu','cho'] },
+        { label: 'にゃ・ニャ', ids: ['nya','nyu','nyo'] },
+        { label: 'ひゃ・ヒャ', ids: ['hya','hyu','hyo'] },
+        { label: 'みゃ・ミャ', ids: ['mya','myu','myo'] },
+        { label: 'りゃ・リャ', ids: ['rya','ryu','ryo'] },
+        { label: 'ぎゃ・ギャ', ids: ['gya','gyu','gyo'] },
+        { label: 'じゃ・ジャ', ids: ['ja','ju','jo'] },
+        { label: 'びゃ・ビャ', ids: ['bya','byu','byo'] },
+        { label: 'ぴゃ・ピャ', ids: ['pya','pyu','pyo'] }
+      ];
+
+      const extList = KANA_DATA.filter(d => d.cat === 'ext');
+
+      wrap.innerHTML = `
+        <div class="chart-section-title" id="sec-seion">
+          <span>一、清音（46 个基础假名）</span>
+          <small style="color:var(--text-muted);font-weight:500;">黑字 = 平假名 · 红字 = 片假名</small>
+        </div>
+        ${renderRowTable(seionRows, ['a 段 (あ/ア)', 'i 段 (い/イ)', 'u 段 (う/ウ)', 'e 段 (え/エ)', 'o 段 (お/オ)'], false)}
+
+        <div class="chart-section-title" id="sec-dakuon">
+          <span>二、浊音 & 半浊音（25 个）</span>
+          <small style="color:var(--text-muted);font-weight:500;">加两点「゛」变浊音，加小圈「゜」变半浊音</small>
+        </div>
+        ${renderRowTable(dakuonRows, ['a 段', 'i 段', 'u 段', 'e 段', 'o 段'], false)}
+
+        <div class="chart-section-title" id="sec-youon">
+          <span>三、拗音（33 个）</span>
+          <small style="color:var(--text-muted);font-weight:500;">い段假名 + 小号 ゃ/ゅ/ょ（ャ/ュ/ョ）拼读成一拍</small>
+        </div>
+        ${renderRowTable(youonRows, ['ゃ / ャ (ya)', 'ゅ / ュ (yu)', 'ょ / ョ (yo)'], true)}
+
+        <div class="chart-section-title" id="sec-ext">
+          <span>四、漫画高频外来语片假名组合（18 个）</span>
+          <small style="color:var(--text-muted);font-weight:500;">含小号 ァィゥェォ，西幻人名/日常外来语常见</small>
+        </div>
+        <div class="chart-grid cols-6">${extList.map(d => makeCell(d)).join('')}</div>
+      `;
+
+      wrap.querySelectorAll('.kana-cell:not(.empty)').forEach(el => {
+        el.addEventListener('click', () => {
+          stopRowSpeak();
+          speakJP(el.dataset.speak);
+          if (KANA_ORIGIN[el.dataset.id]) {
+            renderOriginInspector(el.dataset.id);
+          }
+        });
+      });
+
+      renderOriginInspector(appState.selectedOriginId);
+
+      wrap.querySelectorAll('[data-speak-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speakRowIds(btn.dataset.speakRow.split(','));
+        });
+      });
+
+      wrap.querySelectorAll('[data-train-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          trainSingleRow(btn.dataset.trainRow);
+        });
+      });
+    }
+
+    // ===================== 9. STATS & UI SYNC =====================
+    function renderStats() {
+      document.getElementById('statToday').textContent = store.daily.count;
+      document.getElementById('statStreak').textContent = appState.sessionStreak;
+
+      let totAtt = 0, totCor = 0, totMs = 0;
+      Object.values(store.stats).forEach(s => {
+        totAtt += s.attempts;
+        totCor += s.correct;
+        totMs += s.totalMs;
+      });
+      document.getElementById('statAcc').textContent = totAtt > 0 ? `${Math.round((totCor / totAtt) * 100)}%` : '--';
+      document.getElementById('statSpeed').textContent = totCor > 0 ? `${(totMs / totCor / 1000).toFixed(2)}s` : '--';
+    }
+
+    function syncConfigChips() {
+      document.querySelectorAll('[data-script]').forEach(el => {
+        el.classList.toggle('selected', el.dataset.script === appState.script);
+      });
+      document.querySelectorAll('[data-cat]').forEach(el => {
+        el.classList.toggle('selected', appState.cats.has(el.dataset.cat));
+      });
+      document.querySelectorAll('[data-row]').forEach(el => {
+        el.classList.toggle('selected', appState.selectedRows.has(el.dataset.row));
+      });
+      document.querySelectorAll('#presetContainer .preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === appState.preset);
+      });
+    }
+
+    function applyPreset(preset) {
+      appState.preset = preset;
+      appState.weakOnly = false;
+      appState.twinsOnly = false;
+
+      if (preset === 'kata-seion') {
+        appState.script = 'katakana';
+        appState.cats = new Set(['seion']);
+        appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
+      } else if (preset === 'kata-twins') {
+        appState.script = 'katakana';
+        appState.cats = new Set(['seion']);
+        appState.twinsOnly = true;
+      } else if (preset === 'kata-ext') {
+        appState.script = 'katakana';
+        appState.cats = new Set(['dakuon', 'youon', 'ext']);
+      } else if (preset === 'weak-only') {
+        appState.script = 'mixed';
+        appState.cats = new Set(['seion', 'dakuon', 'youon', 'ext']);
+        appState.weakOnly = true;
+      } else if (preset === 'all-mixed') {
+        appState.script = 'mixed';
+        appState.cats = new Set(['seion', 'dakuon', 'youon', 'ext']);
+        appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
+      }
+
+      syncConfigChips();
+      pickNextItem();
+    }
+
+    function applyPrefs() {
+      document.body.classList.toggle('font-serif', !!store.prefs.serif);
+      const fBtn = document.getElementById('btnFontToggle');
+      fBtn.textContent = store.prefs.serif ? '字体：漫画明朝' : '字体：常规黑体';
+      fBtn.classList.toggle('active', !!store.prefs.serif);
+
+      const aBtn = document.getElementById('btnAudioToggle');
+      aBtn.textContent = store.prefs.autoAudio ? '🔊 自动发音：开' : '🔇 自动发音：关';
+      aBtn.classList.toggle('active', !!store.prefs.autoAudio);
+
+      const sBtn = document.getElementById('btnSfxToggle');
+      sBtn.textContent = store.prefs.sfx ? '🎵 音效：开' : '🎵 音效：关';
+      sBtn.classList.toggle('active', !!store.prefs.sfx);
+    }
+
+    // ===================== 9B. WEEKLY PLAN & MISSION MODE =====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function scopeLabel(day) {
+      const scMap = { katakana: '片假名', hiragana: '平假名', mixed: '平片混合' };
+      const sc = scMap[day.script] || '片假名';
+      if (day.scopeType === 'rows') {
+        const names = (day.rows || []).map(rid => {
+          const r = SEION_ROWS.find(x => x.id === rid);
+          return r ? r.label : rid;
+        });
+        return `${sc} · ${names.length ? names.join(' + ') : '未选行'}`;
+      }
+      if (day.scopeType === 'seion') return `${sc} · 全部清音 (46字)`;
+      if (day.scopeType === 'twins') return `片假名 · 易混魔王专练`;
+      if (day.scopeType === 'ext') return `${sc} · 浊音/拗音/外来语`;
+      if (day.scopeType === 'weak') return `只练错题 & 卡顿字`;
+      return `${sc} · 全套综合`;
+    }
+
+    function updateMissionBanner() {
+      const banner = document.getElementById('missionBanner');
+      if (appState.activeMissionIdx === null) {
+        banner.classList.remove('show');
+        return;
+      }
+      const day = store.plan[appState.activeMissionIdx];
+      banner.classList.add('show');
+      const prog = Math.min(day.progress || 0, day.target);
+      const pct = day.target > 0 ? Math.min(100, Math.round((prog / day.target) * 100)) : 100;
+      document.getElementById('missionBannerTitle').textContent = `📅 Day ${day.day}：${day.title}`;
+      document.getElementById('missionBannerCount').textContent = `已完成 ${prog} / ${day.target} 题`;
+      const fill = document.getElementById('missionProgressFill');
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('is-done', prog >= day.target);
+    }
+
+    function exitMission() {
+      appState.activeMissionIdx = null;
+      appState.missionCompleted = false;
+      document.getElementById('missionBanner').classList.remove('show');
+      document.getElementById('missionCompleteBox').classList.remove('show');
+      document.getElementById('stageBody').style.display = 'block';
+      document.getElementById('stageTopbar').style.display = 'flex';
+    }
+
+    function showMissionComplete() {
+      const idx = appState.activeMissionIdx;
+      if (idx === null) return;
+      const day = store.plan[idx];
+      day.done = true;
+      saveStore();
+      renderPlan();
+
+      appState.missionCompleted = true;
+      appState.locked = true;
+      updateMissionBanner();
+
+      document.getElementById('stageBody').style.display = 'none';
+      document.getElementById('stageTopbar').style.display = 'none';
+      const box = document.getElementById('missionCompleteBox');
+      box.classList.add('show');
+
+      document.getElementById('missionCompleteTitle').textContent = `Day ${day.day} 打卡完成，可以收工啦！`;
+      const wordHint = day.wordTarget > 0
+        ? `（今天还建议顺手刷 ${day.wordTarget} 个漫画片假名实战词，不想刷直接休息也完全 OK～）`
+        : '今天的任务已经达标，不用死磕，保持轻松节奏明天继续！';
+      document.getElementById('missionCompleteSub').textContent = wordHint;
+
+      const ms = appState.missionStats;
+      const acc = ms.attempts > 0 ? `${Math.round((ms.correct / ms.attempts) * 100)}%` : '100%';
+      const avgSec = ms.correct > 0 ? `${(ms.totalMs / ms.correct / 1000).toFixed(2)}s` : '--';
+      document.getElementById('missionSummaryPills').innerHTML = `
+        <span class="mission-summary-pill">🎯 完成题量：${day.progress} / ${day.target}</span>
+        <span class="mission-summary-pill">✨ 本轮正确率：${acc}</span>
+        <span class="mission-summary-pill">⚡ 平均反应：${avgSec}</span>
+      `;
+
+      const wordsBtn = document.getElementById('btnCompleteToWords');
+      wordsBtn.textContent = day.wordTarget > 0 ? `📖 去刷 ${day.wordTarget} 个漫画词` : '📖 逛逛漫画实战词';
+    }
+
+    function startMission(idx) {
+      const day = store.plan[idx];
+      if (!day) return;
+
+      // If already reached target, restart count for a fresh run
+      if ((day.progress || 0) >= day.target) {
+        day.progress = 0;
+      }
+
+      appState.activeMissionIdx = idx;
+      appState.missionCompleted = false;
+      appState.missionStats = { attempts: 0, correct: 0, totalMs: 0 };
+
+      // Configure practice scope according to day plan
+      appState.preset = '';
+      appState.weakOnly = false;
+      appState.twinsOnly = false;
+      appState.script = day.script || 'katakana';
+
+      if (day.scopeType === 'rows') {
+        appState.cats = new Set(['seion']);
+        appState.selectedRows = new Set(day.rows && day.rows.length ? day.rows : ['a']);
+      } else if (day.scopeType === 'seion') {
+        appState.cats = new Set(['seion']);
+        appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
+      } else if (day.scopeType === 'twins') {
+        appState.script = 'katakana';
+        appState.cats = new Set(['seion']);
+        appState.twinsOnly = true;
+      } else if (day.scopeType === 'ext') {
+        appState.cats = new Set(['dakuon', 'youon', 'ext']);
+      } else if (day.scopeType === 'weak') {
+        appState.script = 'mixed';
+        appState.cats = new Set(['seion', 'dakuon', 'youon', 'ext']);
+        appState.weakOnly = true;
+      } else {
+        appState.cats = new Set(['seion', 'dakuon', 'youon', 'ext']);
+        appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
+      }
+
+      syncConfigChips();
+      document.getElementById('missionCompleteBox').classList.remove('show');
+      document.getElementById('stageBody').style.display = 'block';
+      document.getElementById('stageTopbar').style.display = 'flex';
+      updateMissionBanner();
+
+      // Switch to practice tab
+      document.querySelector('.tab-btn[data-tab="practice"]').click();
+      pickNextItem();
+    }
+
+    function renderPlan() {
+      const listEl = document.getElementById('planList');
+      if (!listEl) return;
+
+      const doneCount = store.plan.filter(d => d.done).length;
+      const pct = Math.round((doneCount / store.plan.length) * 100);
+      document.getElementById('planSummaryText').textContent = `本周打卡进度：已完成 ${doneCount} / ${store.plan.length} 天`;
+      const weekBar = document.getElementById('planWeekBar');
+      weekBar.style.width = `${pct}%`;
+      weekBar.classList.toggle('is-done', doneCount === store.plan.length);
+
+      const firstUndoneIdx = store.plan.findIndex(d => !d.done);
+
+      listEl.innerHTML = store.plan.map((day, idx) => {
+        const isNext = idx === firstUndoneIdx;
+        const isEditing = appState.editingDayIdx === idx;
+        const prog = day.progress || 0;
+        const progText = day.done
+          ? '✅ 已完成'
+          : (prog > 0 ? `进行中 ${prog} / ${day.target} 题` : `目标 ${day.target} 题`);
+        const btnLabel = day.done ? '再刷一遍' : (prog > 0 ? '▶ 继续任务' : '▶ 开始今日任务');
+
+        let editorHtml = '';
+        if (isEditing) {
+          const rowsChips = SEION_ROWS.map(r => {
+            const sel = (day.rows || []).includes(r.id) ? 'selected' : '';
+            return `<span class="chip ${sel}" data-edit-row="${r.id}">${r.label}</span>`;
+          }).join('');
+
+          editorHtml = `
+            <div class="plan-editor" data-editor-idx="${idx}">
+              <div>
+                <label class="field-label">当日标题</label>
+                <input class="field-input" id="editTitle_${idx}" value="${escapeHtml(day.title)}" />
+              </div>
+              <div>
+                <label class="field-label">目标题量（答对即收工）</label>
+                <input class="field-input" type="number" min="5" max="200" step="5" id="editTarget_${idx}" value="${day.target}" />
+              </div>
+              <div>
+                <label class="field-label">练习范围</label>
+                <select class="field-select" id="editScope_${idx}">
+                  <option value="rows" ${day.scopeType === 'rows' ? 'selected' : ''}>清音按行自选</option>
+                  <option value="seion" ${day.scopeType === 'seion' ? 'selected' : ''}>全部清音 (46字)</option>
+                  <option value="twins" ${day.scopeType === 'twins' ? 'selected' : ''}>易混片假名魔王</option>
+                  <option value="ext" ${day.scopeType === 'ext' ? 'selected' : ''}>浊音 / 拗音 / 外来语</option>
+                  <option value="weak" ${day.scopeType === 'weak' ? 'selected' : ''}>只练错题 & 卡顿字</option>
+                  <option value="all" ${day.scopeType === 'all' ? 'selected' : ''}>全套综合</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">字形</label>
+                <select class="field-select" id="editScript_${idx}">
+                  <option value="katakana" ${day.script === 'katakana' ? 'selected' : ''}>片假名</option>
+                  <option value="hiragana" ${day.script === 'hiragana' ? 'selected' : ''}>平假名</option>
+                  <option value="mixed" ${day.script === 'mixed' ? 'selected' : ''}>平片混合</option>
+                </select>
+              </div>
+              <div class="full-span" id="editRowsBox_${idx}" style="display:${day.scopeType === 'rows' ? 'block' : 'none'};">
+                <label class="field-label">勾选当天要练的清音行（可多选）</label>
+                <div class="edit-rows-wrap">${rowsChips}</div>
+              </div>
+              <div>
+                <label class="field-label">漫画实战词加餐建议（填 0 则不提示）</label>
+                <input class="field-input" type="number" min="0" max="50" id="editWordTarget_${idx}" value="${day.wordTarget || 0}" />
+              </div>
+              <div>
+                <label class="field-label">备注小提示</label>
+                <input class="field-input" id="editNote_${idx}" value="${escapeHtml(day.note)}" />
+              </div>
+              <div class="full-span" style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+                <button class="btn" data-cancel-edit="${idx}">取消</button>
+                <button class="btn btn-primary" data-save-edit="${idx}">💾 保存调整</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="plan-day-card ${day.done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}">
+            <div class="plan-day-main">
+              <div class="plan-day-left">
+                <button class="day-check ${day.done ? 'checked' : ''}" data-toggle-done="${idx}" title="手动切换完成状态">${day.done ? '✓' : ''}</button>
+                <div>
+                  <div class="plan-day-title-row">
+                    <span class="day-badge">Day ${day.day}${isNext ? ' · 今日推荐' : ''}</span>
+                    <span class="day-title">${escapeHtml(day.title)}</span>
+                    <span class="pool-badge" style="font-size:11.5px;">${progText}</span>
+                  </div>
+                  <div class="day-meta">
+                    <span>📌 ${scopeLabel(day)}</span>
+                    ${day.wordTarget > 0 ? `<span>📖 加餐建议：${day.wordTarget} 个漫画词</span>` : ''}
+                  </div>
+                  ${day.note ? `<div class="day-note">${escapeHtml(day.note)}</div>` : ''}
+                </div>
+              </div>
+              <div class="plan-day-actions">
+                <button class="btn" data-edit-day="${idx}">${isEditing ? '收起' : '✏️ 调整'}</button>
+                <button class="btn ${isNext ? 'btn-primary' : ''}" data-start-day="${idx}">${btnLabel}</button>
+              </div>
+            </div>
+            ${editorHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Bind card actions
+      listEl.querySelectorAll('[data-toggle-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.toggleDone);
+          store.plan[i].done = !store.plan[i].done;
+          if (!store.plan[i].done && store.plan[i].progress >= store.plan[i].target) {
+            store.plan[i].progress = 0;
+          }
+          saveStore();
+          renderPlan();
+        });
+      });
+
+      listEl.querySelectorAll('[data-start-day]').forEach(btn => {
+        btn.addEventListener('click', () => startMission(Number(btn.dataset.startDay)));
+      });
+
+      listEl.querySelectorAll('[data-edit-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.editDay);
+          appState.editingDayIdx = appState.editingDayIdx === i ? null : i;
+          renderPlan();
+        });
+      });
+
+      listEl.querySelectorAll('[data-cancel-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.editingDayIdx = null;
+          renderPlan();
+        });
+      });
+
+      if (appState.editingDayIdx !== null) {
+        const i = appState.editingDayIdx;
+        const scopeSel = document.getElementById(`editScope_${i}`);
+        const rowsBox = document.getElementById(`editRowsBox_${i}`);
+        if (scopeSel && rowsBox) {
+          scopeSel.addEventListener('change', () => {
+            rowsBox.style.display = scopeSel.value === 'rows' ? 'block' : 'none';
+          });
+        }
+        listEl.querySelectorAll(`[data-editor-idx="${i}"] [data-edit-row]`).forEach(chip => {
+          chip.addEventListener('click', () => chip.classList.toggle('selected'));
+        });
+        const saveBtn = listEl.querySelector(`[data-save-edit="${i}"]`);
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            const d = store.plan[i];
+            d.title = document.getElementById(`editTitle_${i}`).value.trim() || `Day ${d.day} 练习`;
+            const t = parseInt(document.getElementById(`editTarget_${i}`).value, 10);
+            d.target = Number.isFinite(t) && t >= 5 ? Math.min(t, 200) : 25;
+            const wt = parseInt(document.getElementById(`editWordTarget_${i}`).value, 10);
+            d.wordTarget = Number.isFinite(wt) && wt >= 0 ? Math.min(wt, 50) : 0;
+            d.scopeType = document.getElementById(`editScope_${i}`).value;
+            d.script = document.getElementById(`editScript_${i}`).value;
+            d.note = document.getElementById(`editNote_${i}`).value.trim();
+            if (d.scopeType === 'rows') {
+              const picked = [...listEl.querySelectorAll(`[data-editor-idx="${i}"] [data-edit-row].selected`)]
+                .map(el => el.dataset.editRow);
+              d.rows = picked.length ? picked : ['a'];
+            }
+            appState.editingDayIdx = null;
+            saveStore();
+            renderPlan();
+            if (appState.activeMissionIdx === i) updateMissionBanner();
+          });
+        }
+      }
+    }
+
+    // ===================== 10. EVENT BINDINGS =====================
+    function init() {
+      // Build row picker chips
+      const rowPicker = document.getElementById('rowPicker');
+      SEION_ROWS.forEach(r => {
+        const chip = document.createElement('span');
+        chip.className = 'chip selected';
+        chip.dataset.row = r.id;
+        chip.textContent = r.label;
+        chip.addEventListener('click', () => {
+          appState.preset = '';
+          appState.twinsOnly = false;
+          appState.weakOnly = false;
+          if (appState.selectedRows.has(r.id)) appState.selectedRows.delete(r.id);
+          else appState.selectedRows.add(r.id);
+          appState.cats.add('seion');
+          syncConfigChips();
+          pickNextItem();
+        });
+        rowPicker.appendChild(chip);
+      });
+
+      const allRowsBtn = document.createElement('span');
+      allRowsBtn.className = 'chip';
+      allRowsBtn.textContent = '全选/反选';
+      allRowsBtn.addEventListener('click', () => {
+        if (appState.selectedRows.size === SEION_ROWS.length) appState.selectedRows.clear();
+        else appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
+        appState.preset = '';
+        appState.twinsOnly = false;
+        appState.weakOnly = false;
+        syncConfigChips();
+        pickNextItem();
+      });
+      rowPicker.appendChild(allRowsBtn);
+
+      document.getElementById('toggleRowPickerBtn').addEventListener('click', () => {
+        rowPicker.classList.toggle('hidden');
+      });
+
+      // Header toggles
+      document.getElementById('btnFontToggle').addEventListener('click', () => {
+        store.prefs.serif = !store.prefs.serif;
+        saveStore();
+        applyPrefs();
+      });
+      document.getElementById('btnAudioToggle').addEventListener('click', () => {
+        store.prefs.autoAudio = !store.prefs.autoAudio;
+        saveStore();
+        applyPrefs();
+      });
+      document.getElementById('btnSfxToggle').addEventListener('click', () => {
+        store.prefs.sfx = !store.prefs.sfx;
+        saveStore();
+        applyPrefs();
+      });
+      document.getElementById('btnResetStats').addEventListener('click', () => {
+        if (confirm('确定清空本地练习进度和错题统计吗？')) {
+          store.stats = {};
+          store.daily = { date: todayStr(), count: 0 };
+          appState.sessionStreak = 0;
+          saveStore();
+          renderStats();
+          renderChart();
+          pickNextItem();
+        }
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${appState.tab}`));
+          if (appState.tab === 'plan') renderPlan();
+          if (appState.tab === 'chart') renderChart();
+          if (appState.tab === 'practice' && appState.mode === 'typing' && !appState.missionCompleted) {
+            setTimeout(() => document.getElementById('romajiInput').focus(), 20);
+          }
+        });
+      });
+
+      // Weekly plan template & mission buttons
+      document.getElementById('btnLoadWeek1').addEventListener('click', () => {
+        if (confirm('载入「第 1 周：片假名清音 + 魔王攻坚」模板？（会重置当前一周勾选）')) {
+          store.plan = makeWeek1Plan();
+          appState.editingDayIdx = null;
+          exitMission();
+          saveStore();
+          renderPlan();
+        }
+      });
+
+      document.getElementById('btnLoadWeek2').addEventListener('click', () => {
+        if (confirm('载入「第 2 周：提速 + 浊拗外来语 + 平片混合」模板？（会重置当前一周勾选）')) {
+          store.plan = makeWeek2Plan();
+          appState.editingDayIdx = null;
+          exitMission();
+          saveStore();
+          renderPlan();
+        }
+      });
+
+      document.getElementById('btnExitMission').addEventListener('click', () => {
+        exitMission();
+        document.querySelector('.tab-btn[data-tab="plan"]').click();
+      });
+
+      document.getElementById('btnCompleteToPlan').addEventListener('click', () => {
+        exitMission();
+        document.querySelector('.tab-btn[data-tab="plan"]').click();
+      });
+
+      document.getElementById('btnCompleteToWords').addEventListener('click', () => {
+        exitMission();
+        document.querySelector('.tab-btn[data-tab="words"]').click();
+      });
+
+      document.getElementById('btnCompleteExtra').addEventListener('click', () => {
+        if (appState.activeMissionIdx !== null) {
+          store.plan[appState.activeMissionIdx].target += 10;
+          saveStore();
+          renderPlan();
+          updateMissionBanner();
+        }
+        appState.missionCompleted = false;
+        document.getElementById('missionCompleteBox').classList.remove('show');
+        document.getElementById('stageBody').style.display = 'block';
+        document.getElementById('stageTopbar').style.display = 'flex';
+        pickNextItem();
+      });
+
+      // Presets
+      document.querySelectorAll('#presetContainer .preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          exitMission();
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      // Script chips
+      document.querySelectorAll('[data-script]').forEach(el => {
+        el.addEventListener('click', () => {
+          appState.preset = '';
+          appState.twinsOnly = false;
+          appState.weakOnly = false;
+          appState.script = el.dataset.script;
+          syncConfigChips();
+          pickNextItem();
+        });
+      });
+
+      // Category chips
+      document.querySelectorAll('[data-cat]').forEach(el => {
+        el.addEventListener('click', () => {
+          appState.preset = '';
+          appState.twinsOnly = false;
+          appState.weakOnly = false;
+          const c = el.dataset.cat;
+          if (appState.cats.has(c)) appState.cats.delete(c);
+          else appState.cats.add(c);
+          syncConfigChips();
+          pickNextItem();
+        });
+      });
+
+      // Mode switch
+      document.querySelectorAll('.mode-switch button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b === btn));
+          renderStage();
+        });
+      });
+
+      // Typing input
+      document.getElementById('romajiInput').addEventListener('input', handleTypingInput);
+
+      // Stage buttons
+      document.getElementById('kanaChar').addEventListener('click', () => {
+        if (appState.currentItem) speakJP(appState.currentItem.char);
+      });
+      document.getElementById('btnSpeak').addEventListener('click', () => {
+        if (appState.currentItem) speakJP(appState.currentItem.char);
+      });
+      document.getElementById('btnFeedbackSpeak').addEventListener('click', () => {
+        if (appState.currentItem) speakJP(appState.currentItem.char);
+      });
+      document.getElementById('btnReveal').addEventListener('click', () => {
+        if (!appState.currentItem || appState.locked) return;
+        const inp = document.getElementById('romajiInput');
+        inp.disabled = true;
+        onWrong('');
+      });
+      document.getElementById('btnNext').addEventListener('click', pickNextItem);
+
+      // Word mode events
+      document.querySelectorAll('#wordCatContainer .preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.wordCat = btn.dataset.wcat;
+          document.querySelectorAll('#wordCatContainer .preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+          buildWordQueue();
+        });
+      });
+      document.getElementById('wordJp').addEventListener('click', () => {
+        if (appState.currentWord) speakJP(appState.currentWord.jp);
+      });
+      document.getElementById('btnWordSpeak').addEventListener('click', () => {
+        if (appState.currentWord) speakJP(appState.currentWord.jp);
+      });
+      document.getElementById('btnWordShow').addEventListener('click', revealWord);
+      document.getElementById('btnWordAgain').addEventListener('click', () => gradeWord(false));
+      document.getElementById('btnWordKnown').addEventListener('click', () => gradeWord(true));
+
+      // Jump from Twins chart to Twins training
+      document.getElementById('btnTrainTwinsNow').addEventListener('click', () => {
+        exitMission();
+        document.querySelector('.tab-btn[data-tab="practice"]').click();
+        applyPreset('kata-twins');
+      });
+
+      // Chart view toolbar
+      document.querySelectorAll('[data-chart-view]').forEach(el => {
+        el.addEventListener('click', () => {
+          appState.chartView = el.dataset.chartView;
+          document.querySelectorAll('[data-chart-view]').forEach(c => c.classList.toggle('selected', c === el));
+          renderChart();
+        });
+      });
+
+      document.getElementById('btnToggleOrigin').addEventListener('click', (e) => {
+        appState.showOrigin = !appState.showOrigin;
+        e.currentTarget.classList.toggle('selected', appState.showOrigin);
+        e.currentTarget.textContent = appState.showOrigin ? '汉字字源：开' : '汉字字源：关';
+        renderChart();
+      });
+
+      document.getElementById('btnToggleHeatmap').addEventListener('click', (e) => {
+        appState.showHeatmap = !appState.showHeatmap;
+        e.currentTarget.classList.toggle('selected', appState.showHeatmap);
+        e.currentTarget.textContent = appState.showHeatmap ? '熟练度底色：开' : '熟练度底色：关';
+        renderChart();
+      });
+
+      // Cloud Sync modal bindings
+      const syncModal = document.getElementById('syncModal');
+      document.getElementById('btnCloudSync').addEventListener('click', () => {
+        refreshSyncModalUI();
+        setSyncModalMsg('', '');
+        syncModal.classList.add('show');
+      });
+      document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
+        syncModal.classList.remove('show');
+      });
+      syncModal.addEventListener('click', (e) => {
+        if (e.target === syncModal) syncModal.classList.remove('show');
+      });
+      document.getElementById('btnConnectSync').addEventListener('click', () => {
+        const tok = document.getElementById('inputGhToken').value.trim();
+        const gid = document.getElementById('inputGhGistId').value.trim();
+        if (!tok) {
+          setSyncModalMsg('err', '请先粘贴你的 GitHub Token（ghp_... 开头）');
+          return;
+        }
+        syncCfg.token = tok;
+        syncCfg.gistId = gid;
+        saveSyncCfg();
+        syncWithGitHub(true);
+      });
+      document.getElementById('btnManualSync').addEventListener('click', () => {
+        syncWithGitHub(true);
+      });
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        if (confirm('确定断开本机的自动云同步吗？（不会删除你的本地进度和 GitHub 存档）')) {
+          syncCfg = { token: '', gistId: '', lastSyncAt: 0 };
+          saveSyncCfg();
+          refreshSyncModalUI();
+          setSyncModalMsg('info', '已断开本机云同步。');
+        }
+      });
+
+      // Local JSON backup fallback
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kana-trainer-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('btnImportJson').addEventListener('click', () => {
+        document.getElementById('fileImportJson').click();
+      });
+      document.getElementById('fileImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            store = mergeStoreData({ stats: {}, daily: { date: todayStr(), count: 0 }, prefs: store.prefs, plan: makeWeek1Plan(), updatedAt: 0 }, parsed);
+            saveStore();
+            applyPrefs();
+            renderStats();
+            renderPlan();
+            renderChart();
+            setSyncModalMsg('ok', '✅ 本地备份导入成功！');
+          } catch (err) {
+            setSyncModalMsg('err', '导入失败：文件格式不是有效的 JSON 备份。');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Flush pending sync when switching away from tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && syncPushTimer && syncCfg.token && syncCfg.gistId) {
+          clearTimeout(syncPushTimer);
+          syncPushTimer = null;
+          pushCloudNow();
+        }
+      });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (syncModal.classList.contains('show')) {
+          if (e.key === 'Escape') syncModal.classList.remove('show');
+          return;
+        }
+        if (appState.tab === 'practice') {
+          if (appState.missionCompleted) return;
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (appState.currentItem) speakJP(appState.currentItem.char);
+            return;
+          }
+          if (e.key === 'Enter') {
+            if (e.isComposing) return;
+            e.preventDefault();
+            if (!appState.currentItem) return;
+            if (appState.locked) {
+              pickNextItem();
+            } else {
+              const inp = document.getElementById('romajiInput');
+              const val = inp.value.trim().toLowerCase();
+              const accepts = appState.currentItem.data.accept;
+              if (appState.mode === 'typing' && accepts.includes(val)) {
+                inp.classList.add('is-ok');
+                inp.disabled = true;
+                onCorrect(performance.now() - appState.startTime);
+              } else {
+                if (val) inp.classList.add('is-err');
+                inp.disabled = true;
+                onWrong(val);
+              }
+            }
+            return;
+          }
+          if (appState.mode === 'choice' && !appState.locked && ['1', '2', '3', '4'].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            const btns = document.querySelectorAll('#choiceGrid .choice-btn');
+            if (btns[idx]) btns[idx].click();
+          }
+        } else if (appState.tab === 'words') {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (!appState.wordRevealed) revealWord();
+            else if (appState.currentWord) speakJP(appState.currentWord.jp);
+          } else if (appState.wordRevealed && (e.key === 'Enter' || e.key === 'ArrowRight')) {
+            e.preventDefault();
+            gradeWord(true);
+          } else if (appState.wordRevealed && e.key === 'ArrowLeft') {
+            e.preventDefault();
+            gradeWord(false);
+          }
+        }
+      });
+
+      applyPrefs();
+      renderStats();
+      renderPlan();
+      renderTwins();
+      renderChart();
+      buildWordQueue();
+      applyPreset('kata-seion');
+      refreshSyncModalUI();
+      if (syncCfg.token) {
+        syncWithGitHub(false);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
