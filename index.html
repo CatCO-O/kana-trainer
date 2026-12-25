@@ -1634,7 +1634,7 @@
             <button class="active" data-mode="typing">⌨️ 键盘拼读（极速）</button>
             <button data-mode="choice">🖱️ 四选一（1-4键）</button>
           </div>
-          <span id="adaptiveHint">自适应出题：错题与慢题自动加权复现</span>
+          <span id="adaptiveHint">答错或听音提示过 2 题必返场 · 熟练度按最近 5 次动态计算</span>
         </div>
 
         <div class="mission-complete-box" id="missionCompleteBox">
@@ -2482,6 +2482,9 @@
       locked: false,
       sessionStreak: 0,
       choiceOptions: [],
+      usedAudioHint: false,
+      isRetryCard: false,
+      retryQueue: [], // [{ item, wait }]
 
       // Mission / Weekly plan state
       activeMissionIdx: null, // 0..6 or null
@@ -2562,15 +2565,53 @@
 
     // ===================== 5. POOL & ADAPTIVE PICKER =====================
     function getStat(key) {
-      return store.stats[key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false };
+      return store.stats[key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false, recent: [] };
+    }
+
+    function getRecentMetrics(s) {
+      if (Array.isArray(s.recent) && s.recent.length > 0) {
+        const okList = s.recent.filter(r => r.ok);
+        const acc = okList.length / s.recent.length;
+        const avgMs = okList.length > 0
+          ? okList.reduce((sum, r) => sum + (r.ms || 0), 0) / okList.length
+          : 3000;
+        return { hasData: true, acc, avgMs, okCount: okList.length };
+      }
+      if (s.attempts > 0) {
+        const acc = s.correct / s.attempts;
+        const avgMs = s.correct > 0 ? s.totalMs / s.correct : 3000;
+        return { hasData: true, acc, avgMs, okCount: s.correct };
+      }
+      return { hasData: false, acc: 0, avgMs: 0, okCount: 0 };
     }
 
     function isWeakItem(key) {
       const s = getStat(key);
-      if (s.attempts === 0) return false;
-      const acc = s.correct / s.attempts;
-      const avgMs = s.correct > 0 ? s.totalMs / s.correct : 3000;
-      return s.lastWrong || acc < 0.82 || avgMs > 1700;
+      const m = getRecentMetrics(s);
+      if (!m.hasData) return false;
+      return s.lastWrong || m.acc < 0.8 || m.avgMs > 1600;
+    }
+
+    function enqueueRetry(it) {
+      if (!it) return;
+      appState.retryQueue = appState.retryQueue.filter(r => r.item.key !== it.key);
+      appState.retryQueue.push({ item: it, wait: 2 });
+    }
+
+    function clearRetry(key) {
+      appState.retryQueue = appState.retryQueue.filter(r => r.item.key !== key);
+    }
+
+    function speakPracticeItem() {
+      const it = appState.currentItem;
+      if (!it) return;
+      speakJP(it.char);
+      if (!appState.locked) {
+        appState.usedAudioHint = true;
+        const sp = document.getElementById('speedIndicator');
+        sp.className = 'speed-indicator speed-slow';
+        sp.textContent = '🔊 已听读音提示（视同看答案，本题答完后会安排返场重考）';
+      }
     }
 
     function buildPool() {
@@ -2611,9 +2652,47 @@
       const pool = buildPool();
       document.getElementById('poolCountBadge').textContent = `当前题库：${pool.length} 题`;
 
+      // Decrement wait counters on queued retries (skip the card we just finished)
+      const prevKey = appState.currentItem ? appState.currentItem.key : null;
+      appState.retryQueue.forEach(r => {
+        if (r.item.key !== prevKey && r.wait > 0) r.wait -= 1;
+      });
+
+      // Mission cleanup phase: if target reached, clear remaining retries before finishing
+      if (appState.activeMissionIdx !== null) {
+        const day = store.plan[appState.activeMissionIdx];
+        if (day && (day.progress || 0) >= day.target) {
+          if (appState.retryQueue.length === 0) {
+            showMissionComplete();
+            return;
+          }
+          const nextRetry = appState.retryQueue.find(r => r.item.key !== prevKey) || appState.retryQueue[0];
+          appState.currentItem = nextRetry.item;
+          appState.isRetryCard = true;
+          appState.usedAudioHint = false;
+          appState.locked = false;
+          appState.startTime = performance.now();
+          updateMissionBanner();
+          renderStage();
+          return;
+        }
+      }
+
       if (pool.length === 0) {
         appState.currentItem = null;
         renderEmptyStage();
+        return;
+      }
+
+      // Serve due retry item first (forced 2-3 card recall!)
+      const dueRetry = appState.retryQueue.find(r => r.wait <= 0 && (pool.length === 1 || r.item.key !== prevKey));
+      if (dueRetry) {
+        appState.currentItem = dueRetry.item;
+        appState.isRetryCard = true;
+        appState.usedAudioHint = false;
+        appState.locked = false;
+        appState.startTime = performance.now();
+        renderStage();
         return;
       }
 
@@ -2621,20 +2700,19 @@
         ? pool.filter(it => it.key !== appState.currentItem.key)
         : pool;
 
-      // Adaptive weighting
+      // Adaptive weighting based on recent-5 performance
       let totalWeight = 0;
       const weights = candidates.map(it => {
         const s = getStat(it.key);
+        const m = getRecentMetrics(s);
         let w = 3;
-        if (s.attempts === 0) {
+        if (!m.hasData) {
           w = 4;
         } else {
-          const acc = s.correct / s.attempts;
-          const avgMs = s.correct > 0 ? s.totalMs / s.correct : 2500;
           if (s.lastWrong) w = 9;
-          else if (acc < 0.75) w = 7;
-          else if (avgMs > 1600) w = 5;
-          else if (avgMs <= 1050 && acc >= 0.9) w = 1;
+          else if (m.acc < 0.8) w = 7;
+          else if (m.avgMs > 1600) w = 5;
+          else if (m.avgMs <= 1150 && m.acc >= 0.95) w = 1;
           else w = 2.5;
         }
         totalWeight += w;
@@ -2652,6 +2730,8 @@
       }
 
       appState.currentItem = picked;
+      appState.isRetryCard = false;
+      appState.usedAudioHint = false;
       appState.locked = false;
       appState.startTime = performance.now();
       renderStage();
@@ -2680,7 +2760,18 @@
       if (!it) return;
 
       const scriptName = it.script === 'k' ? '片假名' : '平假名';
-      document.getElementById('kanaTag').textContent = `${scriptName} · ${catLabel(it.data.cat)}`;
+      const tagEl = document.getElementById('kanaTag');
+      if (appState.isRetryCard) {
+        tagEl.textContent = `🔁 错题复仇 · ${scriptName} · ${catLabel(it.data.cat)}`;
+        tagEl.style.background = 'var(--primary-soft)';
+        tagEl.style.color = 'var(--primary)';
+        tagEl.style.fontWeight = '700';
+      } else {
+        tagEl.textContent = `${scriptName} · ${catLabel(it.data.cat)}`;
+        tagEl.style.background = '';
+        tagEl.style.color = '';
+        tagEl.style.fontWeight = '';
+      }
 
       const charEl = document.getElementById('kanaChar');
       charEl.className = 'kana-char';
@@ -2750,16 +2841,25 @@
       const it = appState.currentItem;
       if (!it) return;
 
-      const s = store.stats[it.key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false };
+      const s = store.stats[it.key] || { attempts: 0, correct: 0, totalMs: 0, lastWrong: false, recent: [] };
+      if (!Array.isArray(s.recent)) s.recent = [];
       s.attempts += 1;
+      const clampedMs = Math.min(elapsedMs || 0, 8000);
       if (isCorrect) {
         s.correct += 1;
-        s.totalMs += Math.min(elapsedMs, 8000);
+        s.totalMs += clampedMs;
         s.lastWrong = false;
+        s.recent.push({ ok: true, ms: clampedMs });
         appState.sessionStreak += 1;
+        clearRetry(it.key);
       } else {
         s.lastWrong = true;
+        s.recent.push({ ok: false, ms: 0 });
         appState.sessionStreak = 0;
+        enqueueRetry(it);
+      }
+      if (s.recent.length > 5) {
+        s.recent = s.recent.slice(-5);
       }
       store.stats[it.key] = s;
       store.daily.count += 1;
@@ -2769,9 +2869,11 @@
         appState.missionStats.attempts += 1;
         if (isCorrect) {
           appState.missionStats.correct += 1;
-          appState.missionStats.totalMs += Math.min(elapsedMs, 8000);
-          day.progress = (day.progress || 0) + 1;
-          if (day.progress >= day.target) {
+          appState.missionStats.totalMs += clampedMs;
+          if ((day.progress || 0) < day.target) {
+            day.progress = (day.progress || 0) + 1;
+          }
+          if (day.progress >= day.target && appState.retryQueue.length === 0) {
             day.done = true;
           }
         }
@@ -2811,6 +2913,9 @@
       if (it.script === 'k' && TWIN_TIP_BY_ID[it.data.id]) {
         tips.push(`💡 <b>易混辨认技巧：</b>${TWIN_TIP_BY_ID[it.data.id]}`);
       }
+      if (isMistake) {
+        tips.push(`🔁 <b>错题返场：</b>已加入重考队列，过 2~3 题后会再次考你一遍，亲手答对才算过关！`);
+      }
       if (tips.length > 0) {
         tipEl.style.display = 'block';
         tipEl.innerHTML = tips.join('<br/>');
@@ -2825,6 +2930,22 @@
     function onCorrect(elapsedMs) {
       appState.locked = true;
       const it = appState.currentItem;
+
+      // If user listened to audio before answering, treat as assisted (counts as needing recall!)
+      if (appState.usedAudioHint) {
+        recordAnswer(false, 0);
+        playSfx('ok');
+        const sp = document.getElementById('speedIndicator');
+        sp.className = 'speed-indicator speed-slow';
+        sp.textContent = '🔊 听音答对 · 已记为待巩固，过 2 题不听音再考一遍';
+        setTimeout(() => {
+          if (appState.currentItem && appState.currentItem.key === it.key) {
+            pickNextItem();
+          }
+        }, 720);
+        return;
+      }
+
       recordAnswer(true, elapsedMs);
       playSfx('ok');
       if (store.prefs.autoAudio) speakJP(it.char);
@@ -2834,7 +2955,10 @@
 
       const sec = (elapsedMs / 1000).toFixed(2);
       const sp = document.getElementById('speedIndicator');
-      if (elapsedMs <= 1050) {
+      if (appState.isRetryCard) {
+        sp.className = 'speed-indicator speed-fast';
+        sp.textContent = `🔥 复仇成功！${sec}s`;
+      } else if (elapsedMs <= 1050) {
         sp.className = 'speed-indicator speed-fast';
         sp.textContent = `⚡ 秒认！${sec}s`;
       } else if (elapsedMs <= 1800) {
@@ -2849,7 +2973,7 @@
         if (appState.currentItem && appState.currentItem.key === it.key) {
           if (appState.activeMissionIdx !== null) {
             const day = store.plan[appState.activeMissionIdx];
-            if (day && day.progress >= day.target) {
+            if (day && day.progress >= day.target && appState.retryQueue.length === 0) {
               showMissionComplete();
               return;
             }
@@ -3001,11 +3125,10 @@
 
     function getMasteryClass(key) {
       const s = getStat(key);
-      if (s.attempts === 0) return '';
-      const acc = s.correct / s.attempts;
-      const avgMs = s.correct > 0 ? s.totalMs / s.correct : 3000;
-      if (s.lastWrong || acc < 0.78) return 'lvl-weak';
-      if (avgMs <= 1150) return 'lvl-fast';
+      const m = getRecentMetrics(s);
+      if (!m.hasData) return '';
+      if (s.lastWrong || m.acc < 0.8) return 'lvl-weak';
+      if (m.avgMs <= 1150) return 'lvl-fast';
       return 'lvl-mid';
     }
 
@@ -3103,6 +3226,7 @@
 
     function trainSingleRow(rowId) {
       exitMission();
+      appState.retryQueue = [];
       appState.preset = '';
       appState.twinsOnly = false;
       appState.weakOnly = false;
@@ -3121,8 +3245,9 @@
       const statScript = (view === 'h' && d.h) ? 'h' : 'k';
       const key = `${statScript}:${d.id}`;
       const s = getStat(key);
+      const m = getRecentMetrics(s);
       const cls = appState.showHeatmap ? getMasteryClass(key) : '';
-      const speedTxt = (appState.showHeatmap && s.correct > 0) ? `${(s.totalMs / s.correct / 1000).toFixed(1)}s` : '';
+      const speedTxt = (appState.showHeatmap && m.okCount > 0) ? `${(m.avgMs / 1000).toFixed(1)}s` : '';
       const speakChar = d.k || d.h;
       const exWord = EXT_EXAMPLES[d.id] || '';
       const orig = KANA_ORIGIN[d.id];
@@ -3318,6 +3443,7 @@
       appState.preset = preset;
       appState.weakOnly = false;
       appState.twinsOnly = false;
+      appState.retryQueue = [];
 
       if (preset === 'kata-seion') {
         appState.script = 'katakana';
@@ -3395,16 +3521,24 @@
       banner.classList.add('show');
       const prog = Math.min(day.progress || 0, day.target);
       const pct = day.target > 0 ? Math.min(100, Math.round((prog / day.target) * 100)) : 100;
+      const retryCnt = appState.retryQueue.length;
       document.getElementById('missionBannerTitle').textContent = `📅 Day ${day.day}：${day.title}`;
-      document.getElementById('missionBannerCount').textContent = `已完成 ${prog} / ${day.target} 题`;
+      if (prog >= day.target && retryCnt > 0) {
+        document.getElementById('missionBannerCount').textContent = `🔁 收尾清错：还剩 ${retryCnt} 题待独立答对`;
+      } else if (retryCnt > 0) {
+        document.getElementById('missionBannerCount').textContent = `已完成 ${prog} / ${day.target} 题（待返场 ${retryCnt}）`;
+      } else {
+        document.getElementById('missionBannerCount').textContent = `已完成 ${prog} / ${day.target} 题`;
+      }
       const fill = document.getElementById('missionProgressFill');
       fill.style.width = `${pct}%`;
-      fill.classList.toggle('is-done', prog >= day.target);
+      fill.classList.toggle('is-done', prog >= day.target && retryCnt === 0);
     }
 
     function exitMission() {
       appState.activeMissionIdx = null;
       appState.missionCompleted = false;
+      appState.retryQueue = [];
       document.getElementById('missionBanner').classList.remove('show');
       document.getElementById('missionCompleteBox').classList.remove('show');
       document.getElementById('stageBody').style.display = 'block';
@@ -3458,6 +3592,7 @@
 
       appState.activeMissionIdx = idx;
       appState.missionCompleted = false;
+      appState.retryQueue = [];
       appState.missionStats = { attempts: 0, correct: 0, totalMs: 0 };
 
       // Configure practice scope according to day plan
@@ -3853,12 +3988,8 @@
       document.getElementById('romajiInput').addEventListener('input', handleTypingInput);
 
       // Stage buttons
-      document.getElementById('kanaChar').addEventListener('click', () => {
-        if (appState.currentItem) speakJP(appState.currentItem.char);
-      });
-      document.getElementById('btnSpeak').addEventListener('click', () => {
-        if (appState.currentItem) speakJP(appState.currentItem.char);
-      });
+      document.getElementById('kanaChar').addEventListener('click', speakPracticeItem);
+      document.getElementById('btnSpeak').addEventListener('click', speakPracticeItem);
       document.getElementById('btnFeedbackSpeak').addEventListener('click', () => {
         if (appState.currentItem) speakJP(appState.currentItem.char);
       });
@@ -4009,7 +4140,7 @@
           if (appState.missionCompleted) return;
           if (e.code === 'Space') {
             e.preventDefault();
-            if (appState.currentItem) speakJP(appState.currentItem.char);
+            speakPracticeItem();
             return;
           }
           if (e.key === 'Enter') {
