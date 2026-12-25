@@ -2032,6 +2032,40 @@
       g.ids.forEach(id => { TWIN_TIP_BY_ID[id] = g.tip; });
     });
 
+    // Hiragana look-alike twins groups
+    const HIRA_TWINS_GROUPS = [
+      {
+        ids: ['nu', 'me'],
+        tip: 'ぬ (nu) 结尾多打一个小圈（源“奴”）；め (me) 结尾干脆利落不打圈（源“女”）。'
+      },
+      {
+        ids: ['ne', 're', 'wa'],
+        tip: 'ね (ne) 尾巴打圈；れ (re) 尾巴往外挑起；わ (wa) 尾巴圆润向里收。'
+      },
+      {
+        ids: ['ru', 'ro'],
+        tip: 'る (ru) 像数字 3 尾巴打圈（留）；ろ (ro) 像数字 3 尾巴不打圈（呂）。'
+      },
+      {
+        ids: ['sa', 'ki', 'chi'],
+        tip: 'さ (sa) 一横；き (ki) 两横；ち (chi) 像数字 5 开口朝右。'
+      },
+      {
+        ids: ['a', 'o'],
+        tip: 'あ (a) 中间大圆像“安”；お (o) 右上角多一点且一笔绕圆。'
+      },
+      {
+        ids: ['ha', 'ho', 'ma'],
+        tip: 'は (ha) 左一竖右一横；ほ (ho) 左一竖右两横；ま (ma) 没有左边那一竖，中间直接两横。'
+      }
+    ];
+
+    const HIRA_TWIN_IDS = [...new Set(HIRA_TWINS_GROUPS.flatMap(g => g.ids))];
+    const HIRA_TWIN_TIP_BY_ID = {};
+    HIRA_TWINS_GROUPS.forEach(g => {
+      g.ids.forEach(id => { HIRA_TWIN_TIP_BY_ID[id] = g.tip; });
+    });
+
     // Standard Kanji origins (字源) for all 46 Seion kana: { hk, hNote, kk, kNote }
     const KANA_ORIGIN = {
       a:   { hk: '安', hNote: '“安”字草书连笔演化，下部圆润成圈', kk: '阿', kNote: '取“阿”的左耳刀旁「阝」，变直拉长' },
@@ -2617,18 +2651,14 @@
     function buildPool() {
       let items = [];
       for (const d of KANA_DATA) {
-        if (appState.twinsOnly) {
-          if (!TWIN_IDS.includes(d.id)) continue;
-        } else if (!appState.weakOnly) {
+        if (!appState.twinsOnly && !appState.weakOnly) {
           if (!appState.cats.has(d.cat)) continue;
           if (d.cat === 'seion' && !appState.selectedRows.has(d.row)) continue;
         }
 
         const scripts = [];
-        if (appState.twinsOnly) {
-          scripts.push('k');
-        } else if (d.cat === 'ext') {
-          scripts.push('k');
+        if (d.cat === 'ext') {
+          if (!appState.twinsOnly) scripts.push('k');
         } else if (appState.script === 'katakana') {
           scripts.push('k');
         } else if (appState.script === 'hiragana') {
@@ -2638,6 +2668,10 @@
         }
 
         for (const sc of scripts) {
+          if (appState.twinsOnly) {
+            if (sc === 'k' && !TWIN_IDS.includes(d.id)) continue;
+            if (sc === 'h' && !HIRA_TWIN_IDS.includes(d.id)) continue;
+          }
           const ch = sc === 'k' ? d.k : d.h;
           if (!ch) continue;
           const key = `${sc}:${d.id}`;
@@ -2912,6 +2946,8 @@
       }
       if (it.script === 'k' && TWIN_TIP_BY_ID[it.data.id]) {
         tips.push(`💡 <b>易混辨认技巧：</b>${TWIN_TIP_BY_ID[it.data.id]}`);
+      } else if (it.script === 'h' && HIRA_TWIN_TIP_BY_ID[it.data.id]) {
+        tips.push(`💡 <b>易混辨认技巧：</b>${HIRA_TWIN_TIP_BY_ID[it.data.id]}`);
       }
       if (isMistake) {
         tips.push(`🔁 <b>错题返场：</b>已加入重考队列，过 2~3 题后会再次考你一遍，亲手答对才算过关！`);
@@ -3505,9 +3541,9 @@
         return `${sc} · ${names.length ? names.join(' + ') : '未选行'}`;
       }
       if (day.scopeType === 'seion') return `${sc} · 全部清音 (46字)`;
-      if (day.scopeType === 'twins') return `片假名 · 易混魔王专练`;
+      if (day.scopeType === 'twins') return `${sc} · 易混魔王专练`;
       if (day.scopeType === 'ext') return `${sc} · 浊音/拗音/外来语`;
-      if (day.scopeType === 'weak') return `只练错题 & 卡顿字`;
+      if (day.scopeType === 'weak') return `${sc} · 只练错题 & 卡顿字`;
       return `${sc} · 全套综合`;
     }
 
@@ -3608,13 +3644,11 @@
         appState.cats = new Set(['seion']);
         appState.selectedRows = new Set(SEION_ROWS.map(r => r.id));
       } else if (day.scopeType === 'twins') {
-        appState.script = 'katakana';
         appState.cats = new Set(['seion']);
         appState.twinsOnly = true;
       } else if (day.scopeType === 'ext') {
         appState.cats = new Set(['dakuon', 'youon', 'ext']);
       } else if (day.scopeType === 'weak') {
-        appState.script = 'mixed';
         appState.cats = new Set(['seion', 'dakuon', 'youon', 'ext']);
         appState.weakOnly = true;
       } else {
@@ -3677,7 +3711,7 @@
                 <select class="field-select" id="editScope_${idx}">
                   <option value="rows" ${day.scopeType === 'rows' ? 'selected' : ''}>清音按行自选</option>
                   <option value="seion" ${day.scopeType === 'seion' ? 'selected' : ''}>全部清音 (46字)</option>
-                  <option value="twins" ${day.scopeType === 'twins' ? 'selected' : ''}>易混片假名魔王</option>
+                  <option value="twins" ${day.scopeType === 'twins' ? 'selected' : ''}>易混假名魔王</option>
                   <option value="ext" ${day.scopeType === 'ext' ? 'selected' : ''}>浊音 / 拗音 / 外来语</option>
                   <option value="weak" ${day.scopeType === 'weak' ? 'selected' : ''}>只练错题 & 卡顿字</option>
                   <option value="all" ${day.scopeType === 'all' ? 'selected' : ''}>全套综合</option>
