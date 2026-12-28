@@ -1490,6 +1490,84 @@
       border-top: 1px dashed var(--border);
     }
 
+    /* Pun Mnemonics Wall */
+    .pun-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pun-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .pun-row.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pun-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .pun-item:hover {
+      border-color: var(--primary);
+      background: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(44, 40, 37, 0.06);
+    }
+
+    .pun-phrase {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+
+    .pun-kana {
+      font-family: var(--jp-font);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 1px;
+    }
+
+    .pun-kana.is-h {
+      color: var(--accent);
+    }
+
+    .pun-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .origin-pun-pill {
+      background: var(--warn-soft);
+      color: #9e5d14;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: var(--jp-font);
+    }
+
+    @media (max-width: 640px) {
+      .pun-row { grid-template-columns: repeat(2, 1fr); }
+      .pun-row.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (max-width: 640px) {
       .stats-bar { grid-template-columns: repeat(2, 1fr); }
       .kana-char { font-size: 86px; }
@@ -1751,6 +1829,7 @@
 
         <div class="chart-jumps">
           <a class="chip" href="#sec-seion" style="text-decoration:none;">清音 (46)</a>
+          <a class="chip" href="#sec-puns" style="text-decoration:none;">😂 五十音谐音速记</a>
           <a class="chip" href="#sec-dakuon" style="text-decoration:none;">浊音/半浊音 (25)</a>
           <a class="chip" href="#sec-youon" style="text-decoration:none;">拗音 (33)</a>
           <a class="chip" href="#sec-ext" style="text-decoration:none;">外来语组合 (18)</a>
@@ -1760,6 +1839,18 @@
         <div class="origin-inspector" id="originInspector"></div>
 
         <div id="chartContainer"></div>
+      </div>
+
+      <div class="card" id="sec-puns">
+        <div class="card-header">
+          <div class="card-title">😂 五十音谐音速记口诀（点击任意词条听日语读音）</div>
+          <div class="mode-switch" id="punModeSwitch">
+            <button class="active" data-pun-mode="k">片假名版</button>
+            <button data-pun-mode="h">平假名版</button>
+            <button data-pun-mode="both">平片双显</button>
+          </div>
+        </div>
+        <div class="pun-rows" id="punWall"></div>
       </div>
 
       <div class="card" id="sec-twins">
@@ -2123,6 +2214,20 @@
       wa:  { hk: '和', hNote: '“和”字草书，左一竖右大圆弧', kk: '和', kNote: '取“和”右半边「口」省去底横' },
       wo:  { hk: '遠', hNote: '“遠”字草书演化，现在几乎只作助词使用', kk: '乎', kNote: '取“乎”字上半部两横一撇' },
       n:   { hk: '无', hNote: '“无”字草书，外形很像小写字母 h / n', kk: '尓', kNote: '取“尓”左点加长画从下往上提（拨音）' }
+    };
+
+    // Chinese homophone/pun mnemonics for all 46 Seion kana (from user's cheat sheet)
+    const KANA_PUNS = {
+      a: '里巴巴', i: '情结束', u: '一调休', e: '乐之城', o: '阳娜娜',
+      ka: '啡续命', ki: '虎难下', ku: '中作乐', ke: '除学籍', ko: '腔溃疡',
+      sa: '了我吧', shi: '洗睡吧', su: '琴高娃', se: '博朋克', so: '扰电话',
+      ta: '房丑闻', chi: '末考试', tsu: '时此刻', te: '湾省长', to: '着乐吧',
+      na: '来吧你', ni: '没事吧', nu: '力学习', ne: '雪的茶', no: '子进水',
+      ha: '里波特', hi: '哈音乐', fu: '吸困难', he: '帮大佬', ho: '好说话',
+      ma: '我饿啦', mi: '咕视频', mu: '胎solo', me: '菜软件', mo: '猫狗狗',
+      ya: '力山大', yu: '腻大叔', yo: '肌劳损',
+      ra: '目洋子', ri: '婚冷静', ru: '晗超话', re: '去之间', ro: '坛酸菜',
+      wa: '唧唧哇', wo: '吐不止', n: '嗯啊啊'
     };
 
     // ===================== 2. MANGA WORDS DATA =====================
@@ -2537,7 +2642,8 @@
       chartView: 'both', // both | k | h
       showHeatmap: true,
       showOrigin: true,
-      selectedOriginId: 'a'
+      selectedOriginId: 'a',
+      punMode: 'k' // k | h | both
     };
 
     // ===================== 4. AUDIO (SPEECH + WEB AUDIO SFX) =====================
@@ -2946,6 +3052,10 @@
 
       const tipEl = document.getElementById('feedbackTip');
       const tips = [];
+      const punSuffix = KANA_PUNS[it.data.id];
+      if (punSuffix) {
+        tips.push(`😂 <b>谐音速记：</b><b>${it.char}</b>${punSuffix}`);
+      }
       const orig = KANA_ORIGIN[it.data.id];
       if (orig) {
         if (it.script === 'k') {
@@ -3151,6 +3261,61 @@
     }
 
     // ===================== 8. REFERENCE CHART & TWINS =====================
+    function renderPunWall() {
+      const wall = document.getElementById('punWall');
+      if (!wall) return;
+      const mode = appState.punMode || 'k';
+      const punRows = [
+        ['a', 'i', 'u', 'e', 'o'],
+        ['ka', 'ki', 'ku', 'ke', 'ko'],
+        ['sa', 'shi', 'su', 'se', 'so'],
+        ['ta', 'chi', 'tsu', 'te', 'to'],
+        ['na', 'ni', 'nu', 'ne', 'no'],
+        ['ha', 'hi', 'fu', 'he', 'ho'],
+        ['ma', 'mi', 'mu', 'me', 'mo'],
+        ['ya', 'yu', 'yo'],
+        ['ra', 'ri', 'ru', 're', 'ro'],
+        ['wa', 'wo', 'n']
+      ];
+
+      wall.innerHTML = punRows.map(ids => {
+        const isThree = ids.length === 3;
+        const cells = ids.map(id => {
+          const d = KANA_MAP[id];
+          const suffix = KANA_PUNS[id] || '';
+          let mainHtml = '';
+          let subText = '';
+          if (mode === 'k') {
+            mainHtml = `<span class="pun-kana">${d.k}</span>${suffix}`;
+            subText = `${d.r} · 平 ${d.h}`;
+          } else if (mode === 'h') {
+            mainHtml = `<span class="pun-kana is-h">${d.h}</span>${suffix}`;
+            subText = `${d.r} · 片 ${d.k}`;
+          } else {
+            mainHtml = `<span class="pun-kana">${d.k}</span><span class="pun-kana is-h" style="font-size:17px;">${d.h}</span>${suffix}`;
+            subText = d.r;
+          }
+          return `
+            <div class="pun-item" data-pun-id="${id}" data-speak="${d.k}" title="点击听 ${d.k} (${d.r}) 读音">
+              <div class="pun-phrase">${mainHtml}</div>
+              <div class="pun-sub">${subText}</div>
+            </div>
+          `;
+        }).join('');
+        return `<div class="pun-row ${isThree ? 'cols-3' : ''}">${cells}</div>`;
+      }).join('');
+
+      wall.querySelectorAll('.pun-item').forEach(el => {
+        el.addEventListener('click', () => {
+          stopRowSpeak();
+          speakJP(el.dataset.speak);
+          if (KANA_ORIGIN[el.dataset.punId]) {
+            renderOriginInspector(el.dataset.punId);
+          }
+        });
+      });
+    }
+
     function renderTwins() {
       const grid = document.getElementById('twinsGrid');
       grid.innerHTML = '';
@@ -3210,11 +3375,13 @@
       }
       appState.selectedOriginId = id;
       const twinTip = TWIN_TIP_BY_ID[id];
+      const punSuffix = KANA_PUNS[id];
       box.innerHTML = `
         <div class="origin-inspector-head">
           <div class="origin-title">
             <span>🀄 字源演变解析</span>
             <span class="origin-romaji-pill">${d.r}</span>
+            ${punSuffix ? `<span class="origin-pun-pill">😂 ${d.k}${punSuffix} / ${d.h}${punSuffix}</span>` : ''}
           </div>
           <button class="mini-btn" id="btnOriginSpeak">🔊 再听一遍</button>
         </div>
@@ -4083,6 +4250,14 @@
         });
       });
 
+      document.querySelectorAll('#punModeSwitch button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.punMode = btn.dataset.punMode;
+          document.querySelectorAll('#punModeSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+          renderPunWall();
+        });
+      });
+
       document.getElementById('btnToggleOrigin').addEventListener('click', (e) => {
         appState.showOrigin = !appState.showOrigin;
         e.currentTarget.classList.toggle('selected', appState.showOrigin);
@@ -4236,6 +4411,7 @@
       applyPrefs();
       renderStats();
       renderPlan();
+      renderPunWall();
       renderTwins();
       renderChart();
       buildWordQueue();
